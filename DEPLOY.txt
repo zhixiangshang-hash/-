@@ -1,0 +1,47 @@
+#!/bin/bash
+# ===== 紫微阁一键部署脚本 =====
+# 使用方法：把 dist/ 目录上传到以下任一平台即可
+
+echo "========================================="
+echo "  紫微阁 · 一键部署指南"
+echo "========================================="
+echo ""
+echo "部署包位置: ./dist/"
+echo "包含文件:"
+echo "  - index.html      (主站)"
+echo "  - wechat_qr.png   (微信收款码)"
+echo "  - alipay_qr.jpg   (支付宝收款码)"
+echo ""
+
+echo "========================================="
+echo "方案A: Netlify (推荐,30秒上线,全球CDN)"
+echo "========================================="
+echo "1. 打开 https://app.netlify.com/drop"
+echo "2. 把 dist/ 文件夹拖进去"
+echo "3. 30秒后获得网址: https://xxx.netlify.app"
+echo "4. 可自定义域名 (免费)"
+echo ""
+
+echo "========================================="
+echo "方案B: GitHub Pages (免费,需GitHub账号)"
+echo "========================================="
+echo "1. 打开 https://github.com/new 创建仓库"
+echo "2. 仓库名: ziweige"
+echo "3. 上传 dist/ 内所有文件到仓库根目录"
+echo "4. Settings → Pages → Source: main → /(root)"
+echo "5. 获得网址: https://xxx.github.io/ziweige"
+echo ""
+
+echo "========================================="
+echo "方案C: 腾讯云COS (国内最快,¥5-10/月)"
+echo "========================================="
+echo "1. 登录 https://console.cloud.tencent.com/cos"
+echo "2. 创建存储桶, 开启静态网站功能"
+echo "3. 上传 dist/ 内文件"
+echo "4. 绑定CDN + 自定义域名"
+echo ""
+
+echo "========================================="
+echo "准备工作完成!"
+echo "dist/ 目录已就绪, 选择任一方案即可上线"
+echo "========================================="

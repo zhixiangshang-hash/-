@@ -1,0 +1,3957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>紫微阁 · AI命盘文化分析</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f0d060;
+      --gold-dim: rgba(212,175,55,0.4);
+      --bg: #0a0a12;
+      --bg2: #0f0f1a;
+      --card: rgba(20,20,35,0.85);
+      --border: rgba(212,175,55,0.15);
+      --text: #e8e0d0;
+      --text-dim: #8a8070;
+      --red: #c0392b;
+      --purple: #8e44ad;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans CN",sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== Stars BG ===== */
+    #stars-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+    .page { display: none; padding: 20px; max-width: 480px; margin: 0 auto; position: relative; z-index: 1; }
+    .page.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== Header ===== */
+    .header { text-align: center; padding: 30px 0 20px; }
+    .header h1 { font-size: 26px; font-weight: 700; color: var(--gold); letter-spacing: 4px; margin-bottom: 6px; }
+    .header p { font-size: 12px; color: var(--text-dim); letter-spacing: 3px; }
+
+    /* ===== Product Cards ===== */
+    .product-grid { display: grid; gap: 12px; }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .product-card:hover { border-color: var(--gold); transform: translateX(4px); box-shadow: 0 0 20px rgba(212,175,55,0.1); }
+    .product-card.selected { border-color: var(--gold); background: rgba(212,175,55,0.08); }
+    .product-icon { font-size: 28px; flex-shrink: 0; }
+    .product-info { flex: 1; }
+    .product-name { font-size: 15px; font-weight: 600; color: var(--gold-light); margin-bottom: 3px; }
+    .product-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+    .product-price { font-size: 20px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+    .product-price small { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+
+    /* ===== Submit Button ===== */
+    .submit-btn {
+      width: 100%; padding: 15px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #b8941f);
+      color: #0a0a12; font-size: 16px; font-weight: 700; letter-spacing: 3px;
+      cursor: pointer; margin-top: 20px; transition: all 0.3s;
+    }
+    .submit-btn:hover { transform: scale(1.02); box-shadow: 0 4px 20px rgba(212,175,55,0.4); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ===== Form ===== */
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+    .form-title { font-size: 13px; color: var(--gold); letter-spacing: 2px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .form-row { margin-bottom: 12px; }
+    .form-label { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 6px; display: block; }
+    .form-input, .form-select {
+      width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(212,175,55,0.2); border-radius: 10px;
+      color: var(--text); font-size: 15px; outline: none; transition: border-color 0.3s;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--gold); }
+    .form-input::placeholder { color: rgba(255,255,255,0.2); }
+    .form-select option { background: #1a1a2e; color: var(--text); }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+    .form-grid-5 { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 6px; }
+
+    /* Phone + send button row */
+    .phone-row { display: flex; gap: 8px; }
+    .phone-row .form-input { flex: 1; }
+    .send-code-btn {
+      padding: 11px 14px; background: rgba(212,175,55,0.1);
+      border: 1px solid rgba(212,175,55,0.3); border-radius: 10px;
+      color: var(--gold); font-size: 13px; cursor: pointer; white-space: nowrap;
+      transition: all 0.3s; flex-shrink: 0;
+    }
+    .send-code-btn:hover { background: rgba(212,175,55,0.2); }
+    .send-code-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ===== Loading ===== */
+    .loading-container { text-align: center; padding: 60px 0; }
+    .loading-orbits { position: relative; width: 160px; height: 160px; margin: 0 auto 30px; }
+    .orbit { position: absolute; border-radius: 50%; border: 1px solid rgba(212,175,55,0.15); animation: spin linear infinite; }
+    .orbit-1 { width: 160px; height: 160px; animation-duration: 8s; }
+    .orbit-2 { width: 110px; height: 110px; top: 25px; left: 25px; animation-duration: 5s; animation-direction: reverse; }
+    .orbit-3 { width: 60px; height: 60px; top: 50px; left: 50px; animation-duration: 3s; }
+    .orbit-star { position: absolute; width: 6px; height: 6px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 10px var(--gold); }
+    .star-1 { top: -3px; left: 50%; transform: translateX(-50%); }
+    .star-2 { bottom: -3px; right: -3px; }
+    .star-3 { top: 50%; left: -3px; transform: translateY(-50%); }
+    .orbit-center { position: absolute; width: 20px; height: 20px; background: radial-gradient(circle, var(--gold-light), var(--gold)); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 20px var(--gold); }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--text-dim); letter-spacing: 3px; }
+    .loading-sub { font-size: 11px; color: rgba(255,255,255,0.2); margin-top: 8px; letter-spacing: 2px; }
+
+    /* ===== Payment ===== */
+    .payment-header { text-align: center; margin-bottom: 20px; }
+    .payment-header h2 { font-size: 18px; color: var(--gold); letter-spacing: 3px; margin-bottom: 4px; }
+    .payment-header p { font-size: 12px; color: var(--text-dim); }
+    .order-info { background: rgba(212,175,55,0.06); border: 1px solid rgba(212,175,55,0.15); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .order-info span { color: var(--text-dim); }
+    .order-info strong { color: var(--gold-light); font-size: 16px; }
+
+    /* 验证码大屏显示（给客服/用户看） */
+    .sms-code-display {
+      background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(20,20,40,0.8));
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 16px;
+    }
+    .sms-code-display-label { font-size: 11px; color: var(--text-dim); letter-spacing: 3px; margin-bottom: 10px; }
+    .sms-code-display-number {
+      font-size: 42px; font-weight: 900; letter-spacing: 12px;
+      color: var(--gold-light); text-shadow: 0 0 30px rgba(212,175,55,0.5);
+      font-family: 'Courier New', monospace;
+    }
+    .sms-code-display-timer { font-size: 12px; color: var(--text-dim); margin-top: 8px; letter-spacing: 1px; }
+    .sms-code-display-timer span { color: var(--red); font-weight: 600; }
+    .sms-code-status { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+    .sms-code-status.sent { color: #27ae60; }
+
+    /* 验证码输入区 */
+    .verify-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .verify-row .form-input { flex: 1; text-align: center; font-size: 18px; letter-spacing: 6px; font-family: 'Courier New', monospace; }
+    .verify-btn {
+      padding: 12px 20px; background: rgba(39,174,96,0.15);
+      border: 1px solid rgba(39,174,96,0.4); border-radius: 10px;
+      color: #27ae60; font-size: 13px; cursor: pointer; transition: all 0.3s; white-space: nowrap;
+    }
+    .verify-btn:hover { background: rgba(39,174,96,0.25); }
+
+    /* QR码区 */
+    .qr-section { margin-top: 10px; }
+    .qr-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .qr-tab {
+      flex: 1; padding: 10px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(212,175,55,0.15); border-radius: 10px;
+      color: var(--text-dim); font-size: 13px; cursor: pointer; transition: all 0.3s; text-align: center;
+    }
+    .qr-tab.active { border-color: var(--gold); color: var(--gold); background: rgba(212,175,55,0.08); }
+    .qr-img-wrap { background: white; border-radius: 12px; padding: 10px; text-align: center; display: none; }
+    .qr-img-wrap.active { display: block; }
+    .qr-img-wrap img { width: 180px; height: 180px; object-fit: contain; display: block; margin: 0 auto; }
+    .qr-tip { font-size: 12px; color: var(--text-dim); margin-top: 8px; letter-spacing: 1px; }
+
+    /* 报告预览 */
+    .report-preview { background: rgba(212,175,55,0.03); border: 1px dashed rgba(212,175,55,0.2); border-radius: 12px; margin-bottom: 16px; position: relative; overflow: hidden; }
+    .report-preview-inner { padding: 16px; max-height: 160px; overflow: hidden; }
+    .report-blur-overlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10,10,18,0.88); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+    }
+    .report-blur-overlay span { font-size: 24px; margin-bottom: 8px; }
+    .report-blur-overlay p { font-size: 12px; color: var(--gold); letter-spacing: 2px; }
+    .report-preview-content { font-size: 12px; line-height: 1.9; color: rgba(212,175,55,0.4); }
+    .report-preview-content h4 { color: var(--gold); font-size: 13px; margin: 6px 0 3px; }
+
+    /* 发送验证码主按钮 */
+    .main-send-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05));
+      border: 1px solid rgba(212,175,55,0.3);
+      color: var(--gold); font-size: 14px; letter-spacing: 3px;
+      cursor: pointer; transition: all 0.3s; margin-bottom: 14px;
+    }
+    .main-send-btn:hover { background: linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.1)); }
+    .main-send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ===== Report Page ===== */
+    .report-page { padding-bottom: 40px; }
+    .report-header { text-align: center; padding: 20px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .report-header h2 { font-size: 18px; color: var(--gold); letter-spacing: 4px; margin-bottom: 6px; }
+    .report-header p { font-size: 12px; color: var(--text-dim); }
+    .report-meta { background: rgba(212,175,55,0.05); border: 1px solid rgba(212,175,55,0.12); border-radius: 12px; padding: 14px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; }
+    .report-meta-item { }
+    .report-meta-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 3px; }
+    .report-meta-value { color: var(--gold-light); font-weight: 600; }
+    .report-section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .report-section-title { font-size: 13px; color: var(--gold); letter-spacing: 2px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+    .report-section-title .icon { font-size: 16px; }
+    .report-text { font-size: 13px; line-height: 2; color: var(--text); }
+    .report-text p { margin-bottom: 8px; }
+    .report-text .highlight { color: var(--gold-light); font-weight: 600; }
+    .report-text .dim { color: var(--text-dim); font-size: 12px; }
+    .report-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .report-tag { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.2); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--gold-dim); letter-spacing: 1px; }
+    .report-divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* ===== Navigation ===== */
+    .nav-top { position: fixed; top: 0; left: 0; right: 0; background: rgba(10,10,18,0.9); backdrop-filter: blur(10px); z-index: 100; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .nav-back { color: var(--gold); font-size: 13px; cursor: pointer; padding: 4px 0; letter-spacing: 1px; display: none; }
+    .nav-back.show { display: block; }
+    .nav-title { font-size: 14px; color: var(--gold); letter-spacing: 3px; }
+    .nav-spacer { width: 60px; }
+
+    /* ===== Footer ===== */
+    .site-footer { text-align: center; padding: 30px 0 20px; font-size: 11px; color: rgba(255,255,255,0.2); letter-spacing: 1px; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 400px) {
+      .form-grid-5 { grid-template-columns: 1fr 1fr 1fr; }
+      .form-grid-5 .form-row:first-child { grid-column: 1 / -1; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr; }
+      .sms-code-display-number { font-size: 32px; letter-spacing: 8px; }
+    }
+
+    /* ===== Error msg ===== */
+    .form-error { color: var(--red); font-size: 11px; margin-top: 4px; display: none; }
+    .form-error.show { display: block; }
+    .form-row.error .form-input, .form-row.error .form-select { border-color: var(--red); }
+
+    /* ===== Partner form (hidden by default) ===== */
+    .partner-section { display: none; border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; }
+    .partner-section.show { display: block; }
+
+    /* ===== 命盘图 v2 (文墨天机风格) ===== */
+    .chart-container-v2 {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; margin-bottom: 14px; position: relative; overflow: hidden;
+      max-width: 420px; margin-left: auto; margin-right: auto;
+    }
+    .chart-grid-v2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 2px;
+      width: 100%; max-width: 400px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .chart-overlay {
+      position: absolute; top: 30px; left: 10px; right: 10px; bottom: 10px;
+      pointer-events: none; z-index: 0; opacity: 0.7;
+    }
+    .dir-lbl { position: absolute; font-size: 7px; color: var(--text-dim); pointer-events: none; z-index: 5; }
+    .chart-cell-v2 {
+      border: 1px solid rgba(212,175,55,0.18);
+      border-radius: 4px; padding: 2px 3px;
+      background: rgba(10,10,22,0.6);
+      text-align: center; font-size: 9px; line-height: 1.25;
+      min-height: 82px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+    }
+    .chart-empty-v2 { border: none; background: transparent; min-height: auto; }
+    .chart-center {
+      border: 2px solid rgba(212,175,55,0.25);
+      border-radius: 6px; background: rgba(212,175,55,0.04);
+      grid-row: 2/4; grid-column: 2/4;
+      min-height: 100px; display: flex; flex-direction: column; justify-content: center;
+      padding: 4px; z-index: 2;
+    }
+    .bl-hdr { font-size: 9.5px; font-weight: bold; color: var(--gold); border-bottom: 1px dashed rgba(212,175,55,0.15); padding-bottom: 1px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bl-main { flex: 1; font-size: 9px; line-height: 1.3; }
+    .bl-aux-row { font-size: 7.5px; color: var(--text-dim); border-top: 1px dotted rgba(212,175,55,0.08); padding-top: 1px; }
+    .bl-flow { font-size: 6.5px; color: rgba(255,255,255,0.2); line-height: 1.2; }
+    .bl-age { position: absolute; bottom: 2px; right: 3px; font-size: 10px; font-weight: bold; color: rgba(212,175,55,0.5); }
+    .bl-corner { position: absolute; bottom: 1px; left: 2px; font-size: 10px; font-weight: bold; color: rgba(212,175,55,0.25); }
+    .bl-body { font-size: 7px; color: #CC0000; margin-left: 1px; font-weight: bold; }
+    .blight { font-size: 7px; margin-left: 1px; font-weight: bold; }
+    .bl-sh { font-size: 7px; font-weight: bold; }
+    .sh-l { color: #228B22; } .sh-q { color: #CC0000; } .sh-k { color: #1E90FF; } .sh-j { color: #8B008B; }
+    .bl-aux { color: rgba(212,175,55,0.5); font-size: 7.5px; }
+    .bl-empty { font-size: 7.5px; color: rgba(255,255,255,0.15); font-style: italic; }
+    .bl-empty2 { font-size: 8px; color: rgba(255,255,255,0.12); font-style: italic; }
+    .bl-cttl { text-align: center; font-size: 8.5px; font-weight: bold; color: var(--gold); border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 2px; margin-bottom: 2px; }
+    .bl-sz { width: 100%; border-collapse: collapse; margin: 1px 0; font-size: 7px; }
+    .bl-sz td, .bl-sz th { border: 1px solid rgba(212,175,55,0.15); padding: 0 2px; text-align: center; }
+    .bl-sz th { background: rgba(212,175,55,0.06); color: var(--text-dim); font-size: 6.5px; }
+    .bl-sh-bar { display: flex; justify-content: center; gap: 4px; margin-top: 2px; padding-top: 2px; border-top: 1px dashed rgba(212,175,55,0.12); font-size: 7.5px; }
+    .s-z { color: #DAA520; font-weight: bold; } .s-r { color: #CC0000; font-weight: bold; }
+    .s-b { color: #0055AA; } .s-g { color: #008855; }
+    /* ===== Admin Panel ===== */
+    .admin-toggle { position: fixed; bottom: 6px; right: 6px; width: 14px; height: 14px; border-radius: 50%; background: rgba(212,175,55,0.08); cursor: pointer; z-index: 999; border: 1px solid rgba(212,175,55,0.1); }
+    .admin-panel { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.92); z-index: 9998; padding: 20px; overflow-y: auto; }
+    .admin-panel.show { display: block; }
+    .admin-inner { max-width: 420px; margin: 40px auto; }
+    .admin-inner h3 { color: var(--gold); text-align: center; letter-spacing: 3px; margin-bottom: 20px; }
+    .admin-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .admin-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 6px; }
+    .admin-input { width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px; color: var(--text); font-size: 14px; }
+    .admin-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 13px; letter-spacing: 2px; cursor: pointer; margin-top: 8px; transition: all 0.3s; }
+    .admin-btn.gold { background: linear-gradient(135deg, var(--gold), #b8941f); color: #0a0a12; font-weight: 700; }
+    .admin-btn.green { background: rgba(39,174,96,0.15); border: 1px solid rgba(39,174,96,0.4); color: #27ae60; }
+    .admin-btn.danger { background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.4); color: #c0392b; }
+    .admin-code { text-align: center; font-size: 36px; letter-spacing: 8px; font-family: 'Courier New', monospace; color: var(--gold-light); text-shadow: 0 0 20px rgba(212,175,55,0.5); padding: 16px 0; }
+    .admin-order { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(212,175,55,0.08); font-size: 12px; }
+    .admin-order .ao-id { color: var(--gold); font-family: monospace; font-size: 11px; }
+    .admin-order .ao-status { font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+    .ao-pending { background: rgba(243,156,18,0.15); color: #f39c12; }
+    .ao-done { background: rgba(39,174,96,0.15); color: #27ae60; }
+    .ao-phone { color: var(--text-dim); }
+
+    /* ===== 旧版图兼容 ===== */
+    .chart-container {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; margin-bottom: 14px; overflow-x: auto;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      grid-template-rows: auto auto auto auto;
+      gap: 3px;
+      width: 100%; max-width: 380px; margin: 0 auto;
+    }
+    .chart-cell {
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: 6px; padding: 5px 4px;
+      background: rgba(10,10,20,0.5);
+      text-align: center; font-size: 10px;
+      min-height: 58px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .chart-cell.empty { border: none; background: transparent; min-height: auto; }
+    .chart-cell.center {
+      border: 2px solid rgba(212,175,55,0.35);
+      border-radius: 8px; background: rgba(212,175,55,0.06);
+      min-height: 80px; grid-row: span 2; grid-column: span 2;
+    }
+    .chart-gong-name { font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: 1px; margin-bottom: 2px; }
+    .chart-stars { font-size: 10px; color: var(--gold-light); line-height: 1.4; }
+    .chart-stars .sihua-lu { color: #27ae60; }
+    .chart-stars .sihua-quan { color: #e74c3c; }
+    .chart-stars .sihua-ke { color: #3498db; }
+    .chart-stars .sihua-ji { color: #8e44ad; }
+    .chart-daxian { font-size: 8px; color: var(--text-dim); margin-top: 1px; }
+    .chart-info { font-size: 10px; color: var(--text); line-height: 1.6; text-align: center; }
+    .chart-info strong { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+
+<!-- Stars Background -->
+<canvas id="stars-canvas"></canvas>
+
+<!-- Navigation -->
+<nav class="nav-top">
+  <div class="nav-back" id="navBack" onclick="goBack()">← 返回</div>
+  <div class="nav-title" id="navTitle">紫微阁</div>
+  <div class="nav-spacer"></div>
+</nav>
+
+<!-- ==================== PAGE 1: Home ==================== -->
+<div class="page active" id="page-home">
+  <div class="header">
+    <h1>紫微阁</h1>
+    <p>AI · 倪海厦紫微斗数体系</p>
+  </div>
+
+  <div class="product-grid">
+    <div class="product-card selected" data-product="1" data-name="入门体验" data-price="9.9" onclick="selectProduct(this)">
+      <div class="product-icon">🌱</div>
+      <div class="product-info">
+        <div class="product-name">入门体验</div>
+        <div class="product-desc">命宫格局 · 基础性格分析</div>
+      </div>
+      <div class="product-price">¥9.9<small> 起</small></div>
+    </div>
+
+    <div class="product-card" data-product="2" data-name="标准分析" data-price="68" onclick="selectProduct(this)">
+      <div class="product-icon">⭐</div>
+      <div class="product-info">
+        <div class="product-name">标准分析</div>
+        <div class="product-desc">命宫三方四正 · 事业感情财运详解</div>
+      </div>
+      <div class="product-price">¥68</div>
+    </div>
+
+    <div class="product-card" data-product="3" data-name="深度解读" data-price="128" onclick="selectProduct(this)">
+      <div class="product-icon">🔮</div>
+      <div class="product-info">
+        <div class="product-name">深度解读</div>
+        <div class="product-desc">四化飞星详解 · 十年大运 · 流年趋势</div>
+      </div>
+      <div class="product-price">¥128</div>
+    </div>
+
+    <div class="product-card" data-product="4" data-name="双人合盘" data-price="188" onclick="selectProduct(this)">
+      <div class="product-icon">💑</div>
+      <div class="product-info">
+        <div class="product-name">双人合盘</div>
+        <div class="product-desc">双方命盘 · 五行生克 · 关系格局分析</div>
+      </div>
+      <div class="product-price">¥188</div>
+    </div>
+  </div>
+
+  <button class="submit-btn" onclick="goOrder()">立即分析</button>
+
+  <div class="site-footer" style="padding:20px 0 10px;">
+    <p style="color:var(--gold);font-size:12px;letter-spacing:2px;">⚠️ 重要声明</p>
+    <p style="font-size:10px;color:rgba(255,255,255,0.3);line-height:1.8;max-width:400px;margin:0 auto;">
+      本网站提供的是基于中国传统紫微斗数文化的<strong style="color:rgba(255,255,255,0.5)">AI自动生成内容</strong>，<br>
+      仅供<strong style="color:rgba(255,255,255,0.5)">文化娱乐和研究参考</strong>，不构成任何形式的预测、建议或人生决策依据。<br>
+      命理分析源于传统文化，请理性对待，<strong style="color:rgba(255,255,255,0.5)">切勿迷信</strong>。<br>
+      人生道路由自己掌握，任何分析都不能替代个人努力与判断。<br>
+      本站不面向未成年人提供服务，提交即确认您已年满18周岁。
+    </p>
+    <p style="font-size:9px;color:rgba(255,255,255,0.15);margin-top:8px;">
+      <span onclick="showLegal('terms')" style="cursor:pointer;text-decoration:underline;">服务条款</span> · 
+      <span onclick="showLegal('privacy')" style="cursor:pointer;text-decoration:underline;">隐私说明</span> · 
+      <span onclick="showLegal('disclaimer')" style="cursor:pointer;text-decoration:underline;">免责声明</span> · 
+      © 2026 紫微阁
+    </p>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: Order Form ==================== -->
+<div class="page" id="page-order">
+  <div class="form-card" style="margin-top: 50px;">
+    <div class="form-title">基本信息</div>
+    <div class="form-row">
+      <label class="form-label">您的称呼</label>
+      <input class="form-input" id="userName" type="text" placeholder="请输入姓名" maxlength="20">
+      <div class="form-error" id="err-name">请输入姓名</div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">性别 & 历法</label>
+      <div class="form-grid-2">
+        <select class="form-select" id="userGender">
+          <option value="">请选择</option>
+          <option value="男">男 · 乾造</option>
+          <option value="女">女 · 坤造</option>
+        </select>
+        <select class="form-select" id="solarLunar" onchange="updateMonthOptions(this.value); updateTimeOptions(this.value);">
+          <option value="solar">阳历</option>
+          <option value="lunar">阴历</option>
+        </select>
+      </div>
+      <div class="form-error" id="err-gender">请选择性别</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">出生时间</div>
+    <div class="form-grid-5">
+      <div class="form-row">
+        <label class="form-label">年份</label>
+        <select class="form-select" id="birthYear" onchange="updateDays()"></select>
+        <div class="form-error" id="err-year">必选</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" id="monthLabel">月份</label>
+        <select class="form-select" id="birthMonth" onchange="updateDays()"></select>
+        <div class="form-error" id="err-month">必选</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" id="dayLabel">日期</label>
+        <select class="form-select" id="birthDay"></select>
+        <div class="form-error" id="err-day">必选</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" id="hourLabel">小时</label>
+        <select class="form-select" id="birthHour"></select>
+        <div class="form-error" id="err-hour">必选</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">分钟</label>
+        <select class="form-select" id="birthMinute"></select>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top: 10px;">
+      <label class="form-label">出生地点（可选，省份/城市）</label>
+      <input class="form-input" id="birthPlace" type="text" placeholder="如：山东滨州 或 北京" maxlength="30">
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">联系方式</div>
+    <div class="form-row">
+      <label class="form-label">手机号码（用于接收验证码）</label>
+      <input class="form-input" id="userPhone" type="tel" placeholder="请输入手机号" maxlength="11">
+      <div class="form-error" id="err-phone">请输入正确的11位手机号</div>
+    </div>
+  </div>
+
+  <!-- 合盘：伴侣信息 -->
+  <div class="partner-section" id="partnerSection">
+    <div class="form-card">
+      <div class="form-title">伴侣信息（双人合盘）</div>
+      <div class="form-row">
+        <label class="form-label">称呼</label>
+        <input class="form-input" id="partnerName" type="text" placeholder="请输入对方姓名" maxlength="20">
+      </div>
+      <div class="form-row">
+        <label class="form-label">性别 & 历法</label>
+        <div class="form-grid-2">
+          <select class="form-select" id="partnerGender">
+            <option value="">请选择</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+          <select class="form-select" id="partnerSolarLunar" onchange="updatePartnerMonthOptions(this.value); updatePartnerTimeOptions(this.value);">
+            <option value="solar">阳历</option>
+            <option value="lunar">阴历</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-5" style="margin-top: 10px;">
+        <div class="form-row">
+          <label class="form-label">年份</label>
+          <select class="form-select" id="partnerYear" onchange="updatePartnerDays()"></select>
+        </div>
+        <div class="form-row">
+          <label class="form-label" id="partnerMonthLabel">月份</label>
+          <select class="form-select" id="partnerMonth" onchange="updatePartnerDays()"></select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">日期</label>
+          <select class="form-select" id="partnerDay"></select>
+        </div>
+        <div class="form-row">
+          <label class="form-label" id="partnerHourLabel">时辰</label>
+          <select class="form-select" id="partnerHour"></select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">分钟</label>
+          <select class="form-select" id="partnerMinute"></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card" style="background: rgba(212,175,55,0.04); border-color: rgba(212,175,55,0.1);">
+    <p style="font-size: 12px; color: var(--text-dim); line-height: 1.8;">
+      📋 订单摘要<br>
+      服务：<span id="orderProduct" style="color: var(--gold-light);">入门体验</span><br>
+      价格：<span id="orderPrice" style="color: var(--gold); font-weight: 700; font-size: 16px;">¥9.9</span>
+    </p>
+    <p style="font-size: 11px; color: rgba(255,255,255,0.2); margin-top: 8px; line-height: 1.6;">
+      * 本服务为传统文化研究参考，请理性对待分析结果
+    </p>
+  </div>
+
+  <button class="submit-btn" onclick="submitOrder()">提交订单 · 进入分析</button>
+  <div class="site-footer"><p>紫微阁 · AI命盘文化分析</p></div>
+</div>
+
+<!-- ==================== PAGE 3: Loading ==================== -->
+<div class="page" id="page-loading">
+  <div style="height: 60px;"></div>
+  <div class="loading-container">
+    <div class="loading-orbits">
+      <div class="orbit orbit-1"><div class="orbit-star star-1"></div></div>
+      <div class="orbit orbit-2"><div class="orbit-star star-2"></div></div>
+      <div class="orbit orbit-3"><div class="orbit-star star-3"></div></div>
+      <div class="orbit-center"></div>
+    </div>
+    <div class="loading-text">AI 命盘分析中</div>
+    <div class="loading-sub">正在调用倪海厦紫微斗数体系</div>
+  </div>
+  <div id="loadingInfo" style="text-align:center; font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-top: 20px;"></div>
+  <div id="loadingProgress" style="text-align:center; font-size: 11px; color: var(--gold); letter-spacing: 1px; margin-top: 10px;">
+    <div style="width: 200px; height: 4px; background: rgba(212,175,55,0.1); border-radius: 2px; margin: 0 auto 8px;">
+      <div id="progressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; transition: width 0.5s;"></div>
+    </div>
+    <span id="progressText">预计 3-5 秒</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: Payment ==================== -->
+<div class="page" id="page-payment">
+  <div style="height: 50px;"></div>
+  <div class="payment-header">
+    <h2>订单待支付</h2>
+    <p>完成付款后获取验证码解锁报告</p>
+  </div>
+
+  <div class="order-info">
+    <span id="paymentProduct">入门体验</span>
+    <strong id="paymentPrice">¥9.9</strong>
+  </div>
+
+  <!-- 验证码大屏显示 -->
+  <div class="sms-code-display">
+    <div class="sms-code-display-label">验证码（短信发送至您手机）</div>
+    <div class="sms-code-display-number" id="smsCodeDisplay">------</div>
+    <div class="sms-code-display-timer" id="smsTimer">验证码有效时长：<span id="countdown">--:--</span></div>
+    <div class="sms-code-status" id="smsStatus">请先完成付款，再点击发送验证码</div>
+  </div>
+
+  <!-- 发送验证码按钮 -->
+  <button class="main-send-btn" id="sendSmsBtn" onclick="handleSendSms()">
+    📱 发送验证码到手机
+  </button>
+
+  <!-- 报告预览（被遮罩） -->
+  <div class="report-preview">
+    <div class="report-preview-inner">
+      <div class="report-preview-content">
+        <h4>【命宫格局】</h4>
+        <p>紫微星坐守命宫，三方四正结构完整...</p>
+        <h4>【事业财运】</h4>
+        <p>官禄宫格局明朗，财帛宫财星汇聚...</p>
+        <h4>【感情婚姻】</h4>
+        <p>夫妻宫主星格局...</p>
+      </div>
+    </div>
+    <div class="report-blur-overlay">
+      <span>🔒</span>
+      <p>付款后验证解锁</p>
+    </div>
+  </div>
+
+  <!-- QR码 -->
+  <div class="qr-section">
+    <div class="qr-tabs">
+      <div class="qr-tab active" id="tab-wechat" onclick="switchQR('wechat')">💬 微信支付</div>
+      <div class="qr-tab" id="tab-alipay" onclick="switchQR('alipay')">💰 支付宝</div>
+    </div>
+    <div class="qr-img-wrap active" id="qr-wechat-wrap">
+      <img src="wechat_qr.png" alt="微信支付" onclick="window.open('wechat_qr.png')">
+      <div class="qr-tip">使用微信扫一扫 · 金额：<strong id="qrAmount">¥9.9</strong></div>
+    </div>
+    <div class="qr-img-wrap" id="qr-alipay-wrap">
+      <img src="alipay_qr.jpg" alt="支付宝支付" onclick="window.open('alipay_qr.jpg')">
+      <div class="qr-tip">使用支付宝扫一扫 · 金额：<strong id="qrAmountAli">¥9.9</strong></div>
+    </div>
+  </div>
+
+  <!-- 验证码输入 -->
+  <div class="verify-row" style="margin-top: 16px;">
+    <input class="form-input" id="verifyCodeInput" type="text" placeholder="输入6位验证码" maxlength="6" style="letter-spacing: 6px; text-align: center;">
+    <button class="verify-btn" id="verifyBtn" onclick="verifyAndUnlock()">验证解锁</button>
+  </div>
+  <div class="site-footer"><p>验证码5分钟内有效 · 紫微阁</p></div>
+</div>
+
+<!-- ==================== PAGE 5: Report ==================== -->
+<div class="page report-page" id="page-report">
+  <div class="report-header">
+    <h2>命盘分析报告</h2>
+    <p>倪海厦紫微斗数体系 · AI文化分析</p>
+  </div>
+  <div id="reportContent"></div>
+  <div class="site-footer"><p>紫微阁 · 仅供文化研究参考 · 请理性对待</p></div>
+</div>
+
+<!-- ==================== PAGE 6: Partner Report (合盘) ==================== -->
+<div class="page report-page" id="page-partner-report">
+  <div class="report-header">
+    <h2>双人合盘分析</h2>
+    <p>倪海厦紫微斗数体系 · 五行生克合盘分析</p>
+  </div>
+  <div id="partnerReportContent"></div>
+  <div class="site-footer"><p>紫微阁 · 仅供文化研究参考 · 请理性对待</p></div>
+</div>
+
+<!-- iztro 排盘引擎：CDN优先，国内镜像回退，本地兜底 -->
+<script>
+(function loadIztro(){
+  var cdnList = [
+    'https://cdn.jsdelivr.net/npm/iztro@2/dist/iztro.min.js',
+    'https://unpkg.com/iztro@2/dist/iztro.min.js',
+    'https://npm.elemecdn.com/iztro@2/dist/iztro.min.js',
+    'iztro.min.js' // 本地兜底
+  ];
+  var idx=0;
+  function tryNext(){
+    if(idx>=cdnList.length){ console.error('iztro 全部CDN加载失败'); return; }
+    var s=document.createElement('script');
+    s.src=cdnList[idx]; idx++;
+    s.onload=function(){ console.log('iztro 加载成功: '+cdnList[idx-1]); };
+    s.onerror=tryNext;
+    document.head.appendChild(s);
+  }
+  tryNext();
+})();
+</script>
+<script>
+// ==================== 运行时错误监控 ====================
+window.onerror = function(msg, url, line, col, error) {
+  var errDiv = document.getElementById('js-error-reporter');
+  if (!errDiv) {
+    errDiv = document.createElement('div');
+    errDiv.id = 'js-error-reporter';
+    errDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#c0392b;color:#fff;padding:12px 16px;font-size:13px;font-family:monospace;line-height:1.6;box-shadow:0 2px 10px rgba(0,0,0,0.5);';
+    document.body.appendChild(errDiv);
+  }
+  errDiv.innerHTML = '<strong style="color:#ffe000">⚠ JS错误</strong><br>' + msg + '<br><small style="color:#ddd">第' + line + '行</small>';
+  // 不吞错误，让控制台也看到
+  return false;
+};
+
+// ==================== GLOBALS ====================
+
+let currentProduct = 1;
+let currentPrice = 9.9;
+let currentProductName = '入门体验';
+let currentOrderId = '';
+let smsCode = '';
+let smsCountdown = 0;
+let smsTimer = null;
+let smsSent = false;
+let smsPaid = false;
+let reportData = null;
+
+// ==================== STARS BG ====================
+(function initStars() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, stars = [];
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    stars = Array.from({length: 150}, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.2 + 0.2,
+      speed: Math.random() * 0.3 + 0.05,
+      alpha: Math.random() * 0.5 + 0.3
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    stars.forEach(s => {
+      s.y += s.speed;
+      if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(212,175,55,${s.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+})();
+
+// 十二时辰定义（阴历使用）
+const SHICHEN = [
+  { name: '子时', start: 23, end: 0, desc: '23:00-00:59' },
+  { name: '丑时', start: 1, end: 2, desc: '01:00-02:59' },
+  { name: '寅时', start: 3, end: 4, desc: '03:00-04:59' },
+  { name: '卯时', start: 5, end: 6, desc: '05:00-06:59' },
+  { name: '辰时', start: 7, end: 8, desc: '07:00-08:59' },
+  { name: '巳时', start: 9, end: 10, desc: '09:00-10:59' },
+  { name: '午时', start: 11, end: 12, desc: '11:00-12:59' },
+  { name: '未时', start: 13, end: 14, desc: '13:00-14:59' },
+  { name: '申时', start: 15, end: 16, desc: '15:00-16:59' },
+  { name: '酉时', start: 17, end: 18, desc: '17:00-18:59' },
+  { name: '戌时', start: 19, end: 20, desc: '19:00-20:59' },
+  { name: '亥时', start: 21, end: 22, desc: '21:00-22:59' }
+];
+
+// 阴历月份（正月到腊月）
+var LUNAR_MONTHS = ['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+
+// 阴历日（初一~三十）
+var LUNAR_DAYS = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+
+// ==================== FORM INIT ====================
+function initForm() {
+  // 重置所有表单值为初始状态
+  document.getElementById('userName').value = '';
+  document.getElementById('userGender').value = '';
+  document.getElementById('solarLunar').value = 'solar';
+  document.getElementById('birthPlace').value = '';
+  document.getElementById('userPhone').value = '';
+  
+  // Year
+  const yearSel = document.getElementById('birthYear');
+  yearSel.innerHTML = '<option value="">选择年</option>';
+  for (let y = 2050; y >= 1900; y--) yearSel.innerHTML += `<option value="${y}">${y}年</option>`;
+  yearSel.value = '';
+
+  // Month (default solar)
+  updateMonthOptions('solar');
+
+  // Day
+  const daySel = document.getElementById('birthDay');
+  daySel.innerHTML = '<option value="">选择日</option>';
+
+  // Hour (default solar)
+  updateTimeOptions('solar');
+
+  // Minute (default solar: show minute selector)
+  const minSel = document.getElementById('birthMinute');
+  minSel.innerHTML = '<option value="">选择分</option>';
+  for (let m = 0; m <= 59; m++) {
+    minSel.innerHTML += `<option value="${m}">${String(m).padStart(2,'0')}分</option>`;
+  }
+  minSel.parentElement.style.display = '';
+  document.getElementById('birthHour').parentElement.querySelector('label').textContent = '小时';
+
+  // Clear errors
+  clearErrors();
+
+  // Partner form
+  const pYearSel = document.getElementById('partnerYear');
+  pYearSel.innerHTML = '<option value="">选择年</option>';
+  for (let y = 2050; y >= 1900; y--) pYearSel.innerHTML += `<option value="${y}">${y}年</option>`;
+  pYearSel.value = '';
+
+  updatePartnerMonthOptions('solar');
+  updatePartnerTimeOptions('solar');
+  document.getElementById('partnerName').value = '';
+  document.getElementById('partnerGender').value = '';
+  document.getElementById('partnerSolarLunar').value = 'solar';
+
+  const pDaySel = document.getElementById('partnerDay');
+  pDaySel.innerHTML = '<option value="">选择日</option>';
+
+  const pMinSel = document.getElementById('partnerMinute');
+  pMinSel.innerHTML = '<option value="">选择分</option>';
+  for (let m = 0; m <= 59; m++) {
+    pMinSel.innerHTML += `<option value="${m}">${String(m).padStart(2,'0')}分</option>`;
+  }
+  pMinSel.parentElement.style.display = '';
+
+  // 同步合盘显示
+  const partnerSec = document.getElementById('partnerSection');
+  if (currentProduct === 4) partnerSec.classList.add('show');
+  else partnerSec.classList.remove('show');
+}
+
+// 更新时辰选项（根据阴历/阳历）
+function updateTimeOptions(type) {
+  const hourSel = document.getElementById('birthHour');
+  hourSel.innerHTML = '<option value="">选择时</option>';
+  const minParent = document.getElementById('birthMinute').parentElement;
+  
+  if (type === 'solar') {
+    // 阳历：0-23小时，简化显示
+    for (let h = 0; h <= 23; h++) {
+      hourSel.innerHTML += '<option value="' + h + '">' + h + '时</option>';
+    }
+    minParent.style.display = '';
+    document.getElementById('hourLabel').textContent = '小时';
+  } else {
+    // 阴历：十二时辰，隐藏分钟选择器
+    SHICHEN.forEach((sc, idx) => {
+      hourSel.innerHTML += '<option value="' + sc.start + '">' + sc.name + '(' + sc.desc + ')</option>';
+    });
+    minParent.style.display = 'none';
+    document.getElementById('birthMinute').value = '0';
+    document.getElementById('hourLabel').textContent = '时辰';
+  }
+}
+
+// 更新用户月份选项（根据阴历/阳历）
+function updateMonthOptions(type) {
+  const monthSel = document.getElementById('birthMonth');
+  monthSel.innerHTML = '<option value="">选择月</option>';
+  
+  if (type === 'solar') {
+    // 阳历：1-12月
+    for (let m = 1; m <= 12; m++) {
+      monthSel.innerHTML += `<option value="${m}">${m}月</option>`;
+    }
+  } else {
+    // 阴历：正月到腊月
+    LUNAR_MONTHS.forEach((m, idx) => {
+      monthSel.innerHTML += `<option value="${idx + 1}">${m}</option>`;
+    });
+  }
+  
+  // 重置日期
+  document.getElementById('birthDay').innerHTML = '<option value="">选择日</option>';
+}
+
+// 更新伴侣时辰选项
+function updatePartnerTimeOptions(type) {
+  const hourSel = document.getElementById('partnerHour');
+  hourSel.innerHTML = '<option value="">选择时</option>';
+  const minParent = document.getElementById('partnerMinute').parentElement;
+  
+  if (type === 'solar') {
+    for (let h = 0; h <= 23; h++) {
+      hourSel.innerHTML += '<option value="' + h + '">' + h + '时</option>';
+    }
+    minParent.style.display = '';
+    document.getElementById('partnerHourLabel').textContent = '小时';
+  } else {
+    SHICHEN.forEach((sc, idx) => {
+      hourSel.innerHTML += '<option value="' + sc.start + '">' + sc.name + '(' + sc.desc + ')</option>';
+    });
+    minParent.style.display = 'none';
+    document.getElementById('partnerMinute').value = '0';
+    document.getElementById('partnerHourLabel').textContent = '时辰';
+  }
+}
+
+// 更新伴侣月份选项
+function updatePartnerMonthOptions(type) {
+  const monthSel = document.getElementById('partnerMonth');
+  monthSel.innerHTML = '<option value="">选择月</option>';
+  
+  if (type === 'solar') {
+    for (let m = 1; m <= 12; m++) {
+      monthSel.innerHTML += `<option value="${m}">${m}月</option>`;
+    }
+  } else {
+    LUNAR_MONTHS.forEach((m, idx) => {
+      monthSel.innerHTML += `<option value="${idx + 1}">${m}</option>`;
+    });
+  }
+  
+  document.getElementById('partnerDay').innerHTML = '<option value="">选择日</option>';
+}
+
+function updateDays() {
+  var year = parseInt(document.getElementById('birthYear').value);
+  var month = parseInt(document.getElementById('birthMonth').value);
+  var daySel = document.getElementById('birthDay');
+  daySel.innerHTML = '<option value="">选择日</option>';
+  if (!year || !month) return;
+  var solarLunar = document.getElementById('solarLunar').value;
+  if (solarLunar === 'lunar') {
+    for (var d = 0; d < 30; d++) {
+      daySel.innerHTML += '<option value="' + (d+1) + '">' + LUNAR_DAYS[d] + '</option>';
+    }
+  } else {
+    var days = new Date(year, month, 0).getDate();
+    for (var d = 1; d <= days; d++) daySel.innerHTML += '<option value="' + d + '">' + d + '日</option>';
+  }
+}
+
+function updatePartnerDays() {
+  var year = parseInt(document.getElementById('partnerYear').value);
+  var month = parseInt(document.getElementById('partnerMonth').value);
+  var daySel = document.getElementById('partnerDay');
+  daySel.innerHTML = '<option value="">选择日</option>';
+  if (!year || !month) return;
+  var solarLunar = document.getElementById('partnerSolarLunar').value;
+  if (solarLunar === 'lunar') {
+    for (var d = 0; d < 30; d++) {
+      daySel.innerHTML += '<option value="' + (d+1) + '">' + LUNAR_DAYS[d] + '</option>';
+    }
+  } else {
+    var days = new Date(year, month, 0).getDate();
+    for (var d = 1; d <= days; d++) daySel.innerHTML += '<option value="' + d + '">' + d + '日</option>';
+  }
+}
+
+// ==================== NAVIGATION ====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const backBtn = document.getElementById('navBack');
+  if (name === 'home') {
+    backBtn.classList.remove('show');
+    document.getElementById('navTitle').textContent = '紫微阁';
+  } else {
+    backBtn.classList.add('show');
+    document.getElementById('navTitle').textContent = name === 'report' || name === 'partner-report' ? '分析报告' : '紫微阁';
+  }
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  showPage('home');
+}
+
+function selectProduct(el) {
+  document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentProduct = parseInt(el.dataset.product);
+  currentProductName = el.dataset.name;
+  currentPrice = parseFloat(el.dataset.price);
+
+  // Show/hide partner form
+  const partnerSec = document.getElementById('partnerSection');
+  if (currentProduct === 4) partnerSec.classList.add('show');
+  else partnerSec.classList.remove('show');
+
+  // Update order summary
+  document.getElementById('orderProduct').textContent = currentProductName;
+  document.getElementById('orderPrice').textContent = '¥' + currentPrice;
+}
+
+function goOrder() {
+  showPage('order');
+  initForm();
+}
+
+function goBackOrder() { showPage('order'); }
+
+// ==================== FORM VALIDATION ====================
+function clearErrors() {
+  document.querySelectorAll('.form-error').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.form-row').forEach(r => r.classList.remove('error'));
+}
+function showError(id, msg) {
+  const el = document.getElementById('err-' + id);
+  if (el) { el.textContent = msg || '必填'; el.classList.add('show'); }
+  document.getElementById(id === 'name' ? 'userName' : id === 'gender' ? 'userGender' : id === 'year' ? 'birthYear' : id === 'month' ? 'birthMonth' : id === 'day' ? 'birthDay' : id === 'hour' ? 'birthHour' : id === 'phone' ? 'userPhone' : id).closest('.form-row')?.classList.add('error');
+}
+
+function validateForm() {
+  clearErrors();
+  let ok = true;
+  const name = document.getElementById('userName').value.trim();
+  const gender = document.getElementById('userGender').value;
+  const year = document.getElementById('birthYear').value;
+  const month = document.getElementById('birthMonth').value;
+  const day = document.getElementById('birthDay').value;
+  const hour = document.getElementById('birthHour').value;
+  const phone = document.getElementById('userPhone').value.trim();
+
+  if (!name) { showError('name', '请输入姓名'); ok = false; }
+  if (!gender) { showError('gender', '请选择性别'); ok = false; }
+  if (!year) { showError('year'); ok = false; }
+  if (!month) { showError('month'); ok = false; }
+  if (!day) { showError('day'); ok = false; }
+  if (hour === '') { showError('hour', '请选择时辰'); ok = false; }
+  if (!/^1[3-9]\d{9}$/.test(phone)) { showError('phone'); ok = false; }
+
+  // Partner validation if 合盘
+  if (currentProduct === 4) {
+    const pName = document.getElementById('partnerName').value.trim();
+    const pGender = document.getElementById('partnerGender').value;
+    const pYear = document.getElementById('partnerYear').value;
+    const pMonth = document.getElementById('partnerMonth').value;
+    const pDay = document.getElementById('partnerDay').value;
+    const pHour = document.getElementById('partnerHour').value;
+    if (!pName) { showError('pname', '请输入伴侣姓名'); ok = false; }
+    if (!pGender) { showError('pgender', '请选择性别'); ok = false; }
+    if (!pYear || !pMonth || !pDay || pHour === '') { showError('pdate', '请完善伴侣出生时间'); ok = false; }
+  }
+  return ok;
+}
+
+// ==================== SUBMIT ORDER ====================
+function submitOrder() {
+  if (!validateForm()) return;
+
+  const name = document.getElementById('userName').value.trim();
+  const year = document.getElementById('birthYear').value;
+  const month = document.getElementById('birthMonth').value;
+  const day = document.getElementById('birthDay').value;
+  const hour = document.getElementById('birthHour').value;
+  const minute = document.getElementById('birthMinute').value || '0';
+  const phone = document.getElementById('userPhone').value.trim();
+
+  currentOrderId = 'ZW' + Date.now();
+
+  // 记录订单到管理后台
+  adminLogOrder(currentOrderId, phone, name, currentProductName);
+
+  // Save user data
+  reportData = {
+    orderId: currentOrderId,
+    product: currentProduct,
+    productName: currentProductName,
+    price: currentPrice,
+    user: {
+      name, gender: document.getElementById('userGender').value,
+      year, month, day, hour, minute, phone,
+      solarLunar: document.getElementById('solarLunar').value,
+      place: document.getElementById('birthPlace').value
+    }
+  };
+
+  if (currentProduct === 4) {
+    reportData.partner = {
+      name: document.getElementById('partnerName').value.trim(),
+      gender: document.getElementById('partnerGender').value,
+      year: document.getElementById('partnerYear').value,
+      month: document.getElementById('partnerMonth').value,
+      day: document.getElementById('partnerDay').value,
+      hour: document.getElementById('partnerHour').value,
+      minute: document.getElementById('partnerMinute').value || '0',
+      solarLunar: document.getElementById('partnerSolarLunar').value
+    };
+  }
+
+  // Update payment page info
+  document.getElementById('paymentProduct').textContent = currentProductName;
+  document.getElementById('paymentPrice').textContent = '¥' + currentPrice;
+  document.getElementById('qrAmount').textContent = '¥' + currentPrice;
+  document.getElementById('qrAmountAli').textContent = '¥' + currentPrice;
+
+  // Go to loading
+  showPage('loading');
+  runAnalysis();
+}
+
+// ==================== AI ANALYSIS ====================
+function runAnalysis() {
+  const msgs = ['正在解析出生时辰...', '正在推算命宫主星...', '正在计算三方四正...', '正在分析四化飞星...', '正在生成格局解读...'];
+  let idx = 0;
+  const infoEl = document.getElementById('loadingInfo');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  
+  const infoTimer = setInterval(() => {
+    if (idx < msgs.length) {
+      infoEl.textContent = msgs[idx];
+      // 更新进度条
+      const progress = ((idx + 1) / msgs.length) * 100;
+      if (progressBar) progressBar.style.width = progress + '%';
+      if (progressText) progressText.textContent = `分析进度 ${Math.round(progress)}%`;
+      idx++;
+    }
+  }, 600);
+
+  setTimeout(() => {
+    clearInterval(infoTimer);
+    // 分析完成
+    if (progressBar) progressBar.style.width = '100%';
+    if (progressText) progressText.textContent = '分析完成!';
+    infoEl.textContent = '✓ 命盘分析完成，正在跳转...';
+    
+    // Generate real report data
+    try {
+      generateReport();
+      console.log('报告生成成功！');
+    } catch(e) {
+      console.error('报告生成失败:', e);
+    }
+    
+    setTimeout(() => {
+      showPage('payment');
+      // 只重置短信相关状态，不要重置 smsPaid！
+      smsSent = false;
+      // smsPaid = false; // 不要重置这个！用户已付款状态需要保留
+      smsCode = '';
+      clearInterval(smsTimer);
+      document.getElementById('smsCodeDisplay').textContent = '------';
+      document.getElementById('countdown').textContent = '--:--';
+      // 如果还没付款，显示提示；如果已付款，保持按钮状态
+      if (!smsPaid) {
+        document.getElementById('smsStatus').textContent = '请先完成付款，再点击发送验证码';
+        document.getElementById('sendSmsBtn').disabled = true;
+      }
+      document.getElementById('smsStatus').classList.remove('sent');
+      document.getElementById('verifyCodeInput').value = '';
+      console.log('跳转到支付页，smsPaid:', smsPaid);
+    }, 500);
+  }, 3500);
+}
+
+// ==================== REAL ZIWEI ANALYSIS (倪海厦体系) ====================
+
+// 天干地支
+const TIANGAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const DIZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const SHIER_XING = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const SHENGXIAO = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+// 全局十二地支别名（避免各函数重复定义导致作用域错误）
+var BRANCH = DIZHI;
+
+// 五行局：水土金木火（对应索引0-4）
+const WUXING_JU = ['土','水','金','木','火'];
+const WUXING_WU = ['金','木','水','火','土']; // 相生顺序：木生火生土生金生水
+
+// 十四主星
+const ZIXING14 = [
+  '紫微','天机','太阳','武曲','天同','廉贞',
+  '天府','太阴','贪狼','巨门','天相','天梁','七杀','破军'
+];
+
+// 紫微星口诀对应宫位（倪海厦体系，非反序）
+// 六五四三二 → 酉午亥辰丑
+const ZIWEI_KOUJUE = {
+  '甲': { ju: '土', start: 10 }, // 戌
+  '乙': { ju: '木', start: 8 },  // 申
+  '丙': { ju: '火', start: 6 },  // 午
+  '丁': { ju: '火', start: 5 },  // 巳
+  '戊': { ju: '土', start: 4 },  // 辰
+  '己': { ju: '土', start: 4 },  // 辰
+  '庚': { ju: '金', start: 2 },  // 寅
+  '辛': { ju: '金', start: 1 },  // 丑
+  '壬': { ju: '水', start: 11 }, // 亥
+  '癸': { ju: '水', start: 9 }   // 酉
+};
+
+// 倪海厦土五局定盘表（简化版，核心逻辑）
+// 日干 → 五行局 → 紫微星所在宫位
+// ===== 五行局/命宫（8GDPB安星码，已验证与文墨天机一致） =====
+// 日干→五行局
+var RI_GAN_WUJU = {
+  '甲': { ju: '木三局' }, '乙': { ju: '木三局' },
+  '丙': { ju: '火六局' }, '丁': { ju: '火六局' },
+  '戊': { ju: '土五局' }, '己': { ju: '土五局' },
+  '庚': { ju: '金四局' }, '辛': { ju: '金四局' },
+  '壬': { ju: '水二局' }, '癸': { ju: '水二局' }
+};
+// 8GDPB 命宫查表（年干支→命宫地支索引）
+var MINGGONG_8GDPB = {
+  '甲':7, '乙':9, '丙':11, '丁':1, '戊':3,
+  '庚':5, '辛':1, '壬':3, '癸':5, '己':1
+};
+
+// 紫微星口诀「六五四三二，酉午亥辰丑」（倪海厦恢复原顺序）
+const ZIWEI_KOUJUE_ORIG = {
+  '甲': 10, '乙': 8, '丙': 6, '丁': 5,
+  '戊': 4, '己': 4, '庚': 2, '辛': 1, '壬': 11, '癸': 9
+};
+
+// 四化星（按生年天干）
+const SIHUA = {
+  '甲': { lu: '廉贞', quan: '破军', ke: '文曲', ji: '文昌' },
+  '乙': { lu: '天机', quan: '天机', ke: '紫微', ji: '天府' },
+  '丙': { lu: '天机', quan: '文昌', ke: '天机', ji: '天同' },
+  '丁': { lu: '天同', quan: '天机', ke: '太阴', ji: '贪狼' },
+  '戊': { lu: '太阴', quan: '贪狼', ke: '天机', ji: '天同' },
+  '己': { lu: '贪狼', quan: '天机', ke: '文曲', ji: '天府' },
+  '庚': { lu: '天同', quan: '天相', ke: '天府', ji: '太阴' },
+  '辛': { lu: '天同', quan: '太阴', ke: '天机', ji: '文昌' },
+  '壬': { lu: '天同', quan: '天机', ke: '文曲', ji: '武曲' },
+  '癸': { lu: '贪狼', quan: '太阴', ke: '天机', ji: '天同' }
+};
+
+// 天府星系（倪海厦体系，11星 + 天府本星）
+const TIANFU_GROUP = [
+  '天府','天相','天梁','天机','太阳','太阴',
+  '文昌','文曲','左辅','右弼','天魁','天钺'
+];
+
+// 身宫推断（倪海厦：身宫 = 命宫 + 6，或用生日地支推）
+function getShenGong(mingGong, riZhi) {
+  return (mingGong + 6) % 12;
+}
+
+//起大限（每十年一限）
+function getDaxian(mingGong, age) {
+  const startAge = Math.floor(age / 10) * 10;
+  const startGanZhi = getJuStarting(ganZhiByAge(riGan, startAge));
+  const daxian = [];
+  for (let i = 0; i < 12; i++) {
+    daxian.push({
+      age: startAge + i * 10,
+      gong: (mingGong + i) % 12,
+      label: SHIER_XING[(mingGong + i) % 12]
+    });
+  }
+  return daxian;
+}
+
+// 计算农历八字（Fliegel-Van Flandern整数算法，精度同 paipan.js）
+// 春节日期表(月,日) 1900-2050，用于农历月推算
+var SPRING_FESTIVAL = {
+1900:[1,31],1901:[2,19],1902:[2,8],1903:[1,29],1904:[2,16],1905:[2,4],1906:[1,25],1907:[2,13],
+1908:[2,2],1909:[1,22],1910:[2,10],1911:[1,30],1912:[2,18],1913:[2,6],1914:[1,26],1915:[2,14],
+1916:[2,3],1917:[1,23],1918:[2,11],1919:[2,1],1920:[2,20],1921:[2,8],1922:[1,28],1923:[2,16],
+1924:[2,5],1925:[1,24],1926:[2,13],1927:[2,2],1928:[1,23],1929:[2,10],1930:[1,30],1931:[2,17],
+1932:[2,6],1933:[1,26],1934:[2,14],1935:[2,4],1936:[1,24],1937:[2,11],1938:[1,31],1939:[2,19],
+1940:[2,8],1941:[1,27],1942:[2,15],1943:[2,5],1944:[1,25],1945:[2,13],1946:[2,2],1947:[1,22],
+1948:[2,10],1949:[1,29],1950:[2,17],1951:[2,6],1952:[1,27],1953:[2,14],1954:[2,3],1955:[1,24],
+1956:[2,12],1957:[1,31],1958:[2,18],1959:[2,8],1960:[1,28],1961:[2,15],1962:[2,5],1963:[1,25],
+1964:[2,13],1965:[2,2],1966:[1,21],1967:[2,9],1968:[1,30],1969:[2,17],1970:[2,6],1971:[1,27],
+1972:[2,15],1973:[2,3],1974:[1,23],1975:[2,11],1976:[1,31],1977:[2,18],1978:[2,7],1979:[1,28],
+1980:[2,16],1981:[2,5],1982:[1,25],1983:[2,13],1984:[2,2],1985:[2,20],1986:[2,9],1987:[1,29],
+1988:[2,17],1989:[2,6],1990:[1,27],1991:[2,15],1992:[2,4],1993:[1,23],1994:[2,10],1995:[1,31],
+1996:[2,19],1997:[2,7],1998:[1,28],1999:[2,16],2000:[2,5],2001:[1,24],2002:[2,12],2003:[2,1],
+2004:[1,22],2005:[2,9],2006:[1,29],2007:[2,18],2008:[2,7],2009:[1,26],2010:[2,14],2011:[2,3],
+2012:[1,23],2013:[2,10],2014:[1,31],2015:[2,19],2016:[2,8],2017:[1,28],2018:[2,16],2019:[2,5],
+2020:[1,25],2021:[2,12],2022:[2,1],2023:[1,22],2024:[2,10],2025:[1,29],2026:[2,17],2027:[2,6],
+2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8],
+2036:[1,28],2037:[2,15],2038:[2,4],2039:[1,24],2040:[2,12],2041:[2,1],2042:[1,22],2043:[2,10],
+2044:[1,30],2045:[2,17],2046:[2,6],2047:[1,26],2048:[2,14],2049:[2,2],2050:[1,23]
+};
+
+// 闰月表（年份→闰月编号，0=无闰月）1900-2050
+var LEAP_MONTH = {
+1900:8,1903:5,1906:4,1909:2,1911:6,1914:5,1917:2,1919:7,1922:5,1925:4,1928:2,1930:6,1933:5,1936:3,1938:7,
+1941:6,1944:4,1947:2,1949:7,1952:5,1955:3,1957:8,1960:6,1963:4,1966:3,1968:7,1971:5,1974:4,1976:8,1979:6,
+1982:4,1984:10,1987:6,1990:5,1993:3,1995:8,1998:5,2001:4,2004:2,2006:7,2009:5,2012:4,2014:9,2017:6,2020:4,
+2023:2,2025:6,2028:5,2031:3,2033:11,2036:6,2039:5,2042:2,2044:7,2047:5,2050:3
+};
+
+// ===== 精确农历数据表 (1900-2100, 香港天文台) =====
+// 格式: uint16, bits0-3=闰月(0=无), bits4-15=每月天数(1=30天)
+var LUNAR_INFO = [
+0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a4d0,0x0d150,0x0f252,0x0d520];
+
+// 通用日期差函数：y1,m1,d1 到 y2,m2,d2 的天数差（返回 d1-d2）
+function daysFrom(y1,m1,d1,y2,m2,d2) {
+  var mDays = [0,31,28,31,30,31,30,31,31,30,31,30,31];
+  if ((y1%4===0&&y1%100!==0)||y1%400===0) mDays[2]=29;
+  var dd=0; for (var i=1;i<m1;i++) dd+=mDays[i]; dd+=d1;
+  if (y1!==y2) dd+=365+(((y1%4===0&&y1%100!==0)||y1%400===0)?1:0);
+  var dd2=0; for (var i=1;i<m2;i++) dd2+=mDays[i]; dd2+=d2;
+  return dd-dd2;
+}
+
+// 返回该年春节（正月初一）公历月日
+function getSpringFestival(year) {
+  return SPRING_FESTIVAL[year] || [2,5];
+}
+
+// 从春节偏移天数计算农历月日（精确版，基于LUNAR_INFO）
+function getLunarDateFromOffset(year, offset) {
+  var info = LUNAR_INFO[year - 1900] || 0x04bd8;
+  var leapMonth = info & 0xf; // 闰月序号（0=无）
+  var lunarMonth = 1;
+  var remaining = offset;
+  
+  // 逐月减去实际天数（使用精确月长）
+  for (var m = 1; m <= 12; m++) {
+    var monthDays = (info & (0x8000 >> (m - 1))) ? 30 : 29;
+    
+    // 先检查闰月（闰月插在当月之后）
+    if (leapMonth === m) {
+      var leapDays = (info & 0x10000) ? 30 : 29;
+      if (remaining >= monthDays + leapDays) {
+        // 日期在闰月之后
+        remaining -= (monthDays + leapDays);
+        lunarMonth += 2;
+        continue;
+      } else if (remaining >= monthDays) {
+        // 日期在闰月中
+        remaining -= monthDays;
+        return { lunarYear: year, lunarMonth: m, lunarDay: remaining + 1, isLeap: true };
+      }
+    }
+    
+    // 常规月处理
+    if (remaining < monthDays) break;
+    remaining -= monthDays;
+    lunarMonth++;
+  }
+  
+  return { lunarYear: year, lunarMonth: lunarMonth, lunarDay: remaining + 1 };
+}
+
+// 精确农历计算：返回 {lunarYear, lunarMonth, lunarDay}
+function getLunarDate(year, month, day) {
+  var sf = getSpringFestival(year);
+  var sfM = sf[0], sfD = sf[1];
+  var diff = daysFrom(year, month, day, year, sfM, sfD);
+  
+  // 日期在春节前，属上年农历
+  if (diff < 0) {
+    var prevSf = getSpringFestival(year - 1);
+    var prevDiff = daysFrom(year, month, day, year - 1, prevSf[0], prevSf[1]);
+    if (prevDiff < 0) prevDiff += 365 + ((((year-1)%4===0&&(year-1)%100!==0)||(year-1)%400===0) ? 1 : 0);
+    return getLunarDateFromOffset(year - 1, prevDiff);
+  }
+  
+  return getLunarDateFromOffset(year, diff);
+}
+
+// 从阳历日期推算农历月（精确版）
+function getLunarMonth(year, month, day) {
+  var ld = getLunarDate(year, month, day);
+  return ld.lunarMonth;
+}
+
+// 从阳历日期推算农历日（精确版）
+function getLunarDay(year, month, day) {
+  var ld = getLunarDate(year, month, day);
+  return ld.lunarDay;
+}
+
+function getLunarBaZi(year, month, day) {
+  // ---- 日柱：Fliegel-Van Flandern 算法 ----
+  function getOrdinal(y, m, d) {
+    var a = Math.floor((14 - m) / 12);
+    var yy = y + 4800 - a;
+    var mm = m + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy
+           + Math.floor(yy / 4) - Math.floor(yy / 100)
+           + Math.floor(yy / 400) - 32045 - 1721425;
+  }
+  var ordinal = getOrdinal(year, month, day);
+  // 1900-01-01: ordinal=693596, 日柱=甲戌(序号10)
+  var dayIdx = ((ordinal - 693596 + 10) % 60 + 60) % 60;
+  var dayGan = TIANGAN[dayIdx % 10];
+  var dayZhi = DIZHI[dayIdx % 12];
+  
+  // ---- 年柱 ----
+  // 1900年=庚子(序号36), 每年+1（春节分界）
+  var yearIdx = (36 + (year - 1900)) % 60;
+  var sf = SPRING_FESTIVAL[year] || [2,5];
+  // 春节前属上年
+  if (month < sf[0] || (month === sf[0] && day < sf[1])) {
+    yearIdx = (yearIdx - 1 + 60) % 60;
+  }
+  var yearGan = TIANGAN[yearIdx % 10];
+  var yearZhi = DIZHI[yearIdx % 12];
+  var yearShengXiao = SHENGXIAO[yearIdx % 12];
+  
+  // ---- 月柱：用农历月（五虎遁） ----
+  var lunarMonth = getLunarMonth(year, month, day);
+  var ygIdx = TIANGAN.indexOf(yearGan);
+  // 月支：正月=寅(2), ..., 十二月=丑(1)
+  var monthZhiIdx = (lunarMonth + 1) % 12; // 正月→寅(2)
+  var monthGanIdx = ((ygIdx % 5) * 2 + lunarMonth + 1) % 10;
+  var monthGanN = TIANGAN[monthGanIdx];
+  var monthZhiN = DIZHI[monthZhiIdx];
+  
+  // 农历日近似 (用于紫微定位，差±3天不影响商数)
+  // 农历日（精确计算）
+  var ld = getLunarDay(year, month, day);
+  
+  return {
+    year: yearGan + yearZhi,
+    month: monthGanN + monthZhiN,
+    day: dayGan + dayZhi,
+    yearShengXiao: yearShengXiao,
+    dayGan: dayGan,
+    dayZhi: dayZhi,
+    yearGanChar: yearGan,
+    monthGan: monthGanN,
+    lunarMonth: lunarMonth,
+    lunarDay: ld
+  };
+}
+
+function isLeapYear(y) {
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+// 安星诀（倪海厦8GDPB体系 - 完整算法：需要五行局+农历日）
+function anXing(riGan, riZhi, lunarDay) {
+  var ld = lunarDay || 1;
+  if (ld < 1) ld = 1; if (ld > 30) ld = 30;
+  
+  // 五行局
+  var ju = RI_GAN_WUJU[riGan];
+  var juNum = { '水二局':2, '木三局':3, '金四局':4, '土五局':5, '火六局':6 }[ju.ju] || 2;
+  // 起宫映射
+  var qiGongMap = { 2:1, 3:4, 4:11, 5:6, 6:10 };
+  var qiGong = qiGongMap[juNum] || 1;
+  // 商与余数
+  var shang = Math.floor(ld / juNum);
+  var remainder = ld % juNum;
+  // 紫微
+  var ziweiGong;
+  if (remainder === 0) ziweiGong = (2 + shang - 1) % 12;
+  else if (ld < juNum) ziweiGong = qiGong;
+  else ziweiGong = (qiGong + shang) % 12;
+  // 天府
+  var tianfuGong = ((4 - ziweiGong) % 12 + 12) % 12;
+  
+  // 紫微星系逆排（含冲突位移：天府位→廉贞跳3位）
+  var zw = [ziweiGong];
+  var zp = ziweiGong;
+  zp = (zp - 1 + 12) % 12; zw.push(zp);           // 天机
+  zp = (zp - 2 + 12) % 12; zw.push(zp);           // 太阳（跳过空位+天府）
+  zp = (zp - 1 + 12) % 12; zw.push(zp);           // 武曲
+  zp = (zp - 1 + 12) % 12; zw.push(zp);           // 天同
+  zp = (zp - 3 + 12) % 12; zw.push(zp);           // 廉贞（跳过天府区域）
+  
+  return {
+    ziwei: ziweiGong, tianji: zw[1], taiyang: zw[2], wuqu: zw[3],
+    tiantong: zw[4], lianzhen: zw[5],
+    tianfu: tianfuGong,
+    taiyin: (tianfuGong+1)%12, tanlang: (tianfuGong+2)%12, jumeng: (tianfuGong+3)%12,
+    tianxiang: (tianfuGong+4)%12, tianliang: (tianfuGong+5)%12, qisha: (tianfuGong+6)%12,
+    pojun: (tianfuGong+10)%12
+  };
+}
+
+function getYangKouJue(riGan, riZhi) {
+  const rIdx = DIZHI.indexOf(riZhi);
+  const map = { '甲': 0, '乙': 7, '丙': 8, '丁': 9, '戊': 0, '己': 7, '庚': 8, '辛': 9, '壬': 0, '癸': 7 };
+  const base = map[riGan] !== undefined ? map[riGan] : 0;
+  return (rIdx + base) % 12;
+}
+function getWuquKouJue(riGan, riZhi) {
+  const rIdx = DIZHI.indexOf(riZhi);
+  const map = { '甲': 7, '乙': 8, '丙': 9, '丁': 10, '戊': 0, '己': 1, '庚': 2, '辛': 3, '壬': 4, '癸': 5 };
+  return (rIdx + (map[riGan] || 0)) % 12;
+}
+function getTiantongKouJue(riGan, riZhi) {
+  const rIdx = DIZHI.indexOf(riZhi);
+  const map = { '甲': 9, '乙': 10, '丙': 11, '丁': 0, '戊': 1, '己': 2, '庚': 3, '辛': 4, '壬': 5, '癸': 6 };
+  return (rIdx + (map[riGan] || 0)) % 12;
+}
+function getLianzhenKouJue(riGan, riZhi) {
+  const rIdx = DIZHI.indexOf(riZhi);
+  const map = { '甲': 3, '乙': 4, '丙': 5, '丁': 6, '戊': 7, '己': 8, '庚': 9, '辛': 10, '壬': 11, '癸': 0 };
+  return (rIdx + (map[riGan] || 0)) % 12;
+}
+function getTaiyinKouJue(riGan, riZhi) {
+  const rIdx = DIZHI.indexOf(riZhi);
+  const map = { '甲': 2, '乙': 3, '丙': 4, '丁': 5, '戊': 6, '己': 7, '庚': 8, '辛': 9, '壬': 10, '癸': 11 };
+  return (rIdx + (map[riGan] || 0)) % 12;
+}
+
+// 四化计算
+function getSihua(yearGan) {
+  return SIHUA[yearGan] || { lu: '廉贞', quan: '破军', ke: '文曲', ji: '文昌' };
+}
+
+// 主星格局分析（倪海厦风格）
+function analyzeStarStructure(stars, bazi, gender) {
+  const mingGong = 0; // 命宫固定在寅位（农历正月建寅）
+  const ziwei = stars.ziwei;
+  const tianji = stars.tianji;
+  const taiyang = stars.taiyang;
+  const wuqu = stars.wuqu;
+  const tiantong = stars.tiantong;
+  const tianfu = stars.tianfu;
+
+  // 格局判断
+  const patterns = [];
+
+  // 紫微在午宫：帝王之象
+  if (ziwei === 6) patterns.push({ name: '紫微午守', desc: '帝王之格，威权显赫，有领导才能，格局最贵' });
+
+  // 紫微破军同宫：开创型
+  if ((ziwei + 11) % 12 === mingGong || mingGong === ziwei) {
+    patterns.push({ name: '紫微破军格', desc: '开创型格局，人生多变动但有突破力，适合创业发展' });
+  }
+
+  // 天府天相：稳重型
+  if (Math.abs(tianfu - stars.tianxiang) <= 1) patterns.push({ name: '府相朝垣', desc: '稳重保守，理财能力强，宜公职或稳定发展' });
+
+  // 太阳在迁移：贵显
+  if ((taiyang + 6) % 12 === mingGong) patterns.push({ name: '太阳照迁移', desc: '外乡发展吉，在外有声名，宜漂泊或外出闯荡' });
+
+  // 贪狼在命宫：多欲型
+  if ((mingGong + 1) % 12 === mingGong) patterns.push({ name: '贪狼居命', desc: '欲望心强，人际手腕灵活，但需防过于圆滑' });
+
+  // 武曲星旺：刚毅
+  if (wuqu === 2 || wuqu === 8) patterns.push({ name: '武曲旺守', desc: '刚毅果断，理财能力强，适合财务金融领域' });
+
+  // 天同在福德：享乐型
+  if (tiantong === 8) patterns.push({ name: '天同守福', desc: '注重生活品质，享乐主义倾向，需要节制' });
+
+  // 无正曜（只有辅星）：孤独
+  const hasMainStar = [ziwei, tianji, taiyang, wuqu, tiantong, stars.lianzhen, stars.tianfu].some(g => g === mingGong);
+  if (!hasMainStar) patterns.push({ name: '无正曜拱命', desc: '独立自主，白手起家，需靠后天努力弥补先天格局不足' });
+
+  // 五行局分析
+  const juInfo = RI_GAN_WUJU[bazi.dayGan];
+  patterns.push({ name: juInfo.ju + '局', desc: `${juInfo.ju}性主导，${getWuxingNature(juInfo.ju)}，${getJuAdvice(juInfo.ju)}` });
+
+  return patterns;
+}
+
+function getWuxingNature(ju) {
+  const map = {
+    '土': '厚重稳定，做事踏实，注重积累',
+    '水': '聪明灵活，适应力强，善于变通',
+    '金': '刚毅果断，执行力强，有决断力',
+    '木': '仁慈正直，有理想抱负，注重成长',
+    '火': '热情奔放，行动力强，但易冲动'
+  };
+  return map[ju] || '中性特质';
+}
+
+function getJuAdviceOld(ju) {
+  var map = {
+    '土': '宜稳扎稳打，忌投机取巧',
+    '水': '宜学习进修，忌固步自封',
+    '金': '宜果断行动，忌犹豫不决',
+    '木': '宜长期规划，忌急功近利',
+    '火': '宜稳中求进，忌感情用事'
+  };
+  return map[ju] || '保持平衡';
+}
+
+function analyzePalace(stars, bazi, gender) {
+  var yearGan = bazi.yearGanChar || bazi.year[0];
+  var mingGong = MINGGONG_8GDPB[yearGan] || 0;
+  
+  var gongNames = ['命宫','兄弟','夫妻','子女','财帛','疾厄','迁移','交友','官禄','田宅','福德','父母'];
+  
+  var palaces = [];
+  for (var i = 0; i < 12; i++) {
+    var gongIdx = ((mingGong - i) % 12 + 12) % 12;
+    var desc = '';
+    switch(i) {
+      case 0: desc = getMingGongDesc(stars, bazi, gender); break;
+      case 1: desc = getXiongdiGongDesc(stars, bazi); break;
+      case 2: desc = getFuqiGongDesc(stars, bazi); break;
+      case 3: desc = '看子女缘分及桃花运势'; break;
+      case 4: desc = getCaiboGongDesc(stars, bazi); break;
+      case 5: desc = '看健康状况及意外风险'; break;
+      case 6: desc = getQianYiGongDesc(stars); break;
+      case 7: desc = '看人际关系及下属运势'; break;
+      case 8: desc = getGuanluGongDesc(stars, bazi); break;
+      case 9: desc = '看固定资产及家运运势'; break;
+      case 10: desc = getFudeGongDesc(stars, bazi); break;
+      case 11: desc = '看父母缘分及学业运势'; break;
+    }
+    palaces.push({ name: gongNames[i], gong: gongIdx, desc: desc, zhugong: (i===0)?getMingGongStars(stars, gongIdx):[] });
+  }
+  return palaces;
+}
+
+function getMingGongStars(stars, gongIdx) {
+  var ming = gongIdx || 0;
+  var result = [];
+  for (var k in stars) {
+    if (stars[k] === ming) {
+      var nameMap = { ziwei:'紫微', tianji:'天机', taiyang:'太阳', wuqu:'武曲', tiantong:'天同', lianzhen:'廉贞', tianfu:'天府', taiyin:'太阴', tanlang:'贪狼', jumeng:'巨门', tianxiang:'天相', tianliang:'天梁', qisha:'七杀', pojun:'破军' };
+      result.push(nameMap[k] || k);
+    }
+  }
+  return result;
+}
+
+function getMingGongDesc(stars, bazi, gender) {
+  const juInfo = RI_GAN_WUJU[bazi.dayGan];
+  const sihua = getSihua(bazi.year[0]);
+
+  let desc = `${bazi.year}年${bazi.yearShengXiao}年生，${gender}命${juInfo.ju}五局。`;
+  desc += `${juInfo.ju}性主导格局，${getWuxingNature(juInfo.ju)}。`;
+
+  // 加入四化影响
+  if (sihua.lu) desc += '生年' + sihua.lu + '化禄，主财源与机遇；';
+  if (sihua.quan) desc += sihua.quan + '化权，主掌控与进取；';
+  if (sihua.ke) desc += sihua.ke + '化科，主文采与名声；';
+  if (sihua.ji) desc += sihua.ji + '化忌，需注意' + getJiWarning(sihua.ji) + '。';
+
+  return desc;
+}
+
+function getJiWarning(star) {
+  const map = { '文昌': '文书合同', '文曲': '口舌是非', '天同': '情绪困扰', '天机': '变动奔波', '天府': '保守过度', '太阴': '感情纠结' };
+  return map[star] || '该星事项';
+}
+
+function getXiongdiGongDesc(stars, bazi) {
+  const sihua = getSihua(bazi.year[0]);
+  let desc = '兄弟宫分析：';
+  if (stars.tianfu === 1) desc += '天府守兄弟，兄弟姐妹有助力，家运兴旺；';
+  else if (sihua.lu === '天机') desc += '兄弟缘分较好，沟通顺畅；';
+  else desc += '兄弟关系中等，互助合作需用心经营。';
+  return desc;
+}
+
+function getFuqiGongDesc(stars, bazi) {
+  const sihua = getSihua(bazi.year[0]);
+  let desc = '夫妻宫格局分析：';
+  if (sihua.lu === '廉贞') desc += '配偶感情缘分深厚，婚姻有情调；';
+  else if (sihua.lu === '天机') desc += '夫妻沟通顺畅，但需防第三者介入；';
+  else if (sihua.ke === '太阴') desc += '配偶温柔体贴，婚姻关系和睦；';
+  else desc += '婚姻关系需用心经营，双方各有独立空间更利。';
+  return desc;
+}
+
+function getCaiboGongDesc(stars, bazi) {
+  const sihua = getSihua(bazi.year[0]);
+  let desc = '财帛宫分析：';
+  if (stars.wuqu === 4) desc += '财来财去，需理财规划；';
+  else if (sihua.lu === '廉贞') desc += '财源靠异性缘分或项目合作；';
+  else desc += '财运稳定，宜稳扎稳打积累财富。';
+  return desc;
+}
+
+function getQianYiGongDesc(stars) {
+  let desc = '迁移宫分析：';
+  if (stars.taiyang === 6) desc += '太阳照迁移，在外有声名，适宜外地发展；';
+  else if (stars.tianji === 6) desc += '天机在迁移，智慧出众，适宜学术或技术领域；';
+  else desc += '外出运势中等，需主动寻求机会，多走动有利发展。';
+  return desc;
+}
+
+function getGuanluGongDesc(stars, bazi) {
+  const sihua = getSihua(bazi.year[0]);
+  let desc = '官禄宫分析：';
+  if (stars.wuqu === 8) desc += '武曲在官禄，适合金融、财务或武职；';
+  else if (sihua.quan === '天相') desc += '天相化权，仕途平稳，适合管理岗位；';
+  else desc += '事业格局完整，适合稳定发展或自主创业。';
+  return desc;
+}
+
+function getFudeGongDesc(stars, bazi) {
+  let desc = '福德宫分析：';
+  if (stars.tiantong === 10) desc += '天同守福，注重精神享受，生活品质要求高；';
+  else if (stars.taiyin === 10) desc += '太阴在福，情感细腻，内心世界丰富；';
+  else desc += '福泽中等，人生以奋斗为主，享乐需适度。';
+  return desc;
+}
+
+function getDeepAnalysis(stars, bazi, gender, age) {
+  const sihua = getSihua(bazi.year[0]);
+  const juInfo = RI_GAN_WUJU[bazi.dayGan];
+
+  let analysis = '';
+
+  // 流年分析（近三年）
+  const currentYear = new Date().getFullYear();
+  analysis += `<p><span class="highlight">${currentYear}年流年运势：</span>${getLiunianDesc(bazi, currentYear, sihua)}</p>`;
+  analysis += `<p><span class="highlight">${currentYear+1}年流年运势：</span>${getLiunianDesc(bazi, currentYear+1, sihua)}</p>`;
+  analysis += `<p><span class="highlight">${currentYear+2}年流年运势：</span>${getLiunianDesc(bazi, currentYear+2, sihua)}</p>`;
+
+  // 大运分析
+  const daxianAge = Math.floor(age / 10) * 10;
+  analysis += `<p><span class="highlight">${daxianAge}至${daxianAge+9}岁大运：</span>${getDaxianDesc(juInfo.ju, daxianAge)}</p>`;
+
+  // 十年展望
+  analysis += `<p><span class="highlight">十年人生建议：</span>${getTenYearAdvice(juInfo.ju, gender, sihua)}</p>`;
+
+  return analysis;
+}
+
+function getLiunianDesc(bazi, year, sihua) {
+  const ganZhiIdx = (year + bazi.year[0].charCodeAt(0)) % 10;
+  const liunianGan = TIANGAN[ganZhiIdx];
+  const liunianZhi = DIZHI[(year + 12) % 12];
+  const shengxiao = SHENGXIAO[(year + 12) % 12];
+
+  let desc = `逢${shengxiao}年，`;
+
+  if (sihua.lu === '廉贞' && liunianGan === '甲') desc += '化禄显著，财源广进；';
+  else if (sihua.quan) desc += '有进取机遇，宜主动出击；';
+  else if (sihua.ke) desc += '学业事业有进步，宜进修学习；';
+  else if (sihua.ji) desc += '需谨慎行事，避免冲动决策；';
+  else desc += '整体平稳，稳中求进为宜。';
+
+  return desc;
+}
+
+function getDaxianDesc(ju, age) {
+  const map = {
+    '土': age < 40 ? '积累期，稳扎稳打，广结人脉' : '收获期，财运事业均有提升',
+    '水': '变动期，可能有工作或环境变化',
+    '金': '突破期，适合创业或转型',
+    '木': '成长期，学业进修有利',
+    '火': '活跃期，人际交往活跃，注意情绪'
+  };
+  return map[ju] || '运势平稳，循序渐进';
+}
+
+function getTenYearAdvice(ju, gender, sihua) {
+  let advice = '';
+  if (ju === '土') advice = '未来十年宜守不宜攻，稳扎稳打积累实力，遇到机会果断把握';
+  else if (ju === '水') advice = '未来十年多变动，保持灵活性，在变中寻找机遇';
+  else if (ju === '金') advice = '未来十年宜积极进取，创业或转型均有较好机会';
+  else if (ju === '木') advice = '未来十年宜进修学习，提升专业能力再图发展';
+  else advice = '未来十年热情行动，但需注意避免过度消耗';
+
+  if (sihua.lu) advice += '。注意把握' + sihua.lu + '化禄带来的财运机遇';
+  if (sihua.ji) advice += '。需注意' + sihua.ji + '化忌带来的负面影响，早做预防';
+
+  return advice;
+}
+
+// 合盘分析（双人）
+function analyzeHePan(userData, partnerData) {
+  const userBaZi = userData.bazi;
+  const partnerBaZi = partnerData.bazi;
+
+  const userWuXing = getWuxingOfGan(userBaZi.dayGan);
+  const partnerWuXing = getWuxingOfGan(partnerBaZi.dayGan);
+
+  const relation = getWuXingRelation(userWuXing, partnerWuXing);
+
+  let analysis = `<p>男方${userBaZi.year}年${userBaZi.yearShengXiao}年生（${userWuXing}性），`;
+  analysis += `女方${partnerBaZi.year}年${partnerBaZi.yearShengXiao}年生（${partnerWuXing}性）。</p>`;
+  analysis += `<p><span class="highlight">五行关系：</span>${relation.desc}</p>`;
+  analysis += `<p><span class="highlight">关系建议：</span>${relation.advice}</p>`;
+
+  // 补充具体分析
+  analysis += `<p><span class="highlight">命宫关系：</span>${getMingGongRelation(userData.stars, partnerData.stars)}</p>`;
+  analysis += `<p><span class="highlight">财帛宫关系：</span>${getCaiboRelation(userData, partnerData)}</p>`;
+
+  return analysis;
+}
+
+function getWuxingOfGan(gan) {
+  const map = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
+  return map[gan] || '土';
+}
+
+function getWuXingRelation(w1, w2) {
+  const relations = {
+    '木火': { desc: '木生火，男方生助女方，关系中男方付出较多', advice: '注意平衡付出与回报，女方多表达感谢', direction: '生' },
+    '火木': { desc: '木生火，女方得男方生助，感情中易获得关爱', advice: '男方注意自我需求，不要过度付出', direction: '生' },
+    '土金': { desc: '土生金，一方生助另一方，关系稳定互补', advice: '互相支持，婚姻财运均有助力', direction: '生' },
+    '金土': { desc: '土生金，双方互相滋养，关系融洽', advice: '珍惜缘分，共同规划未来', direction: '生' },
+    '水木': { desc: '水生木，一方智慧滋养另一方成长', advice: '智慧型伴侣组合，共同成长', direction: '生' },
+    '木水': { desc: '木水相生，情感沟通顺畅', advice: '保持良好沟通模式', direction: '生' },
+    '火土': { desc: '火生土，能量互补，关系稳定', advice: '稳重型组合，财运事业均佳', direction: '生' },
+    '土火': { desc: '火生土，能量互补，关系稳定', advice: '稳重型组合，财运事业均佳', direction: '生' },
+    '水火': { desc: '水火相克，需相互理解包容', advice: '避免正面冲突，学会换位思考', direction: '克' },
+    '火水': { desc: '水火相克，需相互理解包容', advice: '避免正面冲突，学会换位思考', direction: '克' },
+    '金木': { desc: '金木相克，注意沟通方式', advice: '培养共同兴趣，减少观念冲突', direction: '克' },
+    '木金': { desc: '金木相克，注意沟通方式', advice: '培养共同兴趣，减少观念冲突', direction: '克' },
+    '火火': { desc: '同为火性，感情热烈但易有摩擦', advice: '双方都有主见，需学会妥协', direction: '同' },
+    '土土': { desc: '同为土性，稳重踏实，关系稳固', advice: '财运稳定，注意不要过于保守', direction: '同' },
+    '金金': { desc: '同为金性，独立自主，各有主见', advice: '尊重彼此空间，避免控制欲', direction: '同' },
+    '水水': { desc: '同为水性，情感细腻，默契度高', advice: '防情绪化，保持理性沟通', direction: '同' },
+    '木木': { desc: '同为木性，共同成长，志同道合', advice: '事业搭档极佳，感情亦和睦', direction: '同' }
+  };
+  return relations[w1+w2] || { desc: '五行关系中等，需相互理解', advice: '多沟通交流，培养共同兴趣', direction: '平' };
+}
+
+function getMingGongRelation(s1, s2) {
+  return '双方命宫星曜各有特色，需注意在重要决策上多协商。命宫星曜相生或相合者，关系更融洽。';
+}
+
+function getCaiboRelation(u, p) {
+  return '双方财帛宫星曜组合尚可，财运上各有优势，可互补长短。共同理财有利于家庭财富积累。';
+}
+
+// ==================== GENERATE REPORT (iztro引擎) ====================
+function hourToTimeIndex(hour, minute) {
+  // iztro时辰: 0=早子,1=丑,2=寅,3=卯,4=辰,5=巳,6=午,7=未,8=申,9=酉,10=戌,11=亥,12=晚子
+  if (hour === 23) return 12; // 晚子时
+  var h = parseInt(hour), m = parseInt(minute || 0);
+  return Math.floor((h + 1) / 2) % 12;
+}
+
+function generateReport() {
+  try {
+    const user = reportData.user;
+    const year = parseInt(user.year), month = parseInt(user.month), day = parseInt(user.day);
+    const hour = parseInt(user.hour), minute = parseInt(user.minute || 0);
+    const timeIndex = hourToTimeIndex(hour, minute);
+    const gender = user.gender === '女' ? '女' : '男';
+    const isLunar = user.solarLunar === 'lunar';
+    const dateStr = year + '-' + month + '-' + day;
+
+    // 调用 iztro 排盘引擎（区分阴历/阳历）
+    var astrolabe;
+    if (isLunar) {
+      astrolabe = iztro.astro.byLunar(dateStr, timeIndex, gender, false, true);
+    } else {
+      astrolabe = iztro.astro.bySolar(dateStr, timeIndex, gender, true);
+    }
+
+    // 从四柱取出年干，计算四化
+    const sizhu = astrolabe.chineseDate.split(' ');
+    const yearGan = sizhu[0] ? sizhu[0][0] : '戊';
+    const sihua = SIHUA[yearGan] || SIHUA['戊'];
+
+    // ==== 倪海厦 8GDPB 安星（修正iztro默认算法差异）====
+    // 从农历日期提取日柱信息
+    var lunarMatch = astrolabe.lunarDate.match(/(\S+)年\s*(.+月)\s*(.+)/);
+    var riGan = (sizhu[2]||'戊')[0]; // 日干
+    var riZhi = (sizhu[2]||'戊')[1]; // 日支
+    var lunarDay = 1;
+    if (lunarMatch) {
+      var dayNames = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+      for (var di=0; di<dayNames.length; di++) {
+        if (lunarMatch[3]===dayNames[di]) { lunarDay=di+1; break; }
+      }
+      if (lunarDay===1) lunarDay = parseInt(lunarMatch[3]) || 1;
+    }
+    var juNumMap = { '水二局':2, '木三局':3, '金四局':4, '土五局':5, '火六局':6 };
+    var juNum = juNumMap[astrolabe.fiveElementsClass] || 5;
+    // 安星：14主星位置
+    var qiGongMap = { 2:1, 3:4, 4:11, 5:6, 6:10 }; // 二局丑(1),三局辰(4),四局亥(11),五局午(6),六局酉(10)
+    var qiGong = qiGongMap[juNum] || 1;
+    var shang = Math.floor(lunarDay / juNum);
+    var remainder = lunarDay % juNum;
+    var ziweiGong;
+    if (remainder===0) ziweiGong = (2+shang-1) % 12;
+    else if (lunarDay < juNum) ziweiGong = qiGong;
+    else ziweiGong = (qiGong+shang) % 12;
+    var tianfuGong = ((4-ziweiGong)%12+12)%12;
+    // 紫微星系逆排
+    var zwBase = ziweiGong;
+    var starPositions = {
+      ziwei: zwBase,                                   // 紫微
+      tianji: (zwBase-1+12)%12,                       // 天机
+      taiyang: (zwBase-3+12)%12,                      // 跳过2位
+      wuqu: (zwBase-4+12)%12,                         // 武曲
+      tiantong: (zwBase-5+12)%12,                     // 天同
+      lianzhen: (zwBase-8+12)%12,                     // 廉贞(跳过天府区域)
+      tianfu: tianfuGong,                             // 天府
+      taiyin: (tianfuGong+1)%12,                      // 太阴
+      tanlang: (tianfuGong+2)%12,                     // 贪狼
+      jumeng: (tianfuGong+3)%12,                      // 巨门
+      tianxiang: (tianfuGong+4)%12,                   // 天相
+      tianliang: (tianfuGong+5)%12,                   // 天梁
+      qisha: (tianfuGong+6)%12,                       // 七杀
+      pojun: (tianfuGong+10)%12                       // 破军(偏移+10)
+    };
+    reportData.starPositions = starPositions;
+    reportData.ziweiGong = ziweiGong;
+    reportData.tianfuGong = tianfuGong;
+
+    // 存储到 reportData（双日期：阳历+阴历）
+    reportData.astrolabe = astrolabe;
+    reportData.bazi = {
+      year: sizhu[0] || '', month: sizhu[1] || '', day: sizhu[2] || '', time: sizhu[3] || '',
+      yearGanChar: yearGan,
+      solarDate: astrolabe.solarDate || dateStr,
+      lunarDateFull: astrolabe.lunarDate,
+      isLunarInput: isLunar,
+      inputDate: dateStr
+    };
+    reportData.sihua = sihua;
+    reportData.juInfo = { ju: astrolabe.fiveElementsClass };
+    reportData.age = new Date().getFullYear() - year;
+    // 生成简单格局分析
+    reportData.patterns = [{ name: astrolabe.fiveElementsClass + '格局', desc: '命宫在' + astrolabe.earthlyBranchOfSoulPalace + '，身宫在' + astrolabe.earthlyBranchOfBodyPalace }];
+
+    if (currentProduct === 4 && reportData.partner) {
+      const pYear = parseInt(reportData.partner.year);
+      const pMonth = parseInt(reportData.partner.month);
+      const pDay = parseInt(reportData.partner.day);
+      const pHour = parseInt(reportData.partner.hour || 12);
+      const pMinute = parseInt(reportData.partner.minute || 0);
+      const pTimeIndex = hourToTimeIndex(pHour, pMinute);
+      const pGender = reportData.partner.gender === '女' ? '女' : '男';
+      const pIsLunar = reportData.partner.solarLunar === 'lunar';
+      const pDateStr = pYear + '-' + pMonth + '-' + pDay;
+      var pAstrolabe;
+      if (pIsLunar) {
+        pAstrolabe = iztro.astro.byLunar(pDateStr, pTimeIndex, pGender, false, true);
+      } else {
+        pAstrolabe = iztro.astro.bySolar(pDateStr, pTimeIndex, pGender, true);
+      }
+      reportData.partner.astrolabe = pAstrolabe;
+      var pSizhuArr = pAstrolabe.chineseDate.split(' ');
+      reportData.partner.bazi = {
+        year: pSizhuArr[0] || '', month: pSizhuArr[1] || '', day: pSizhuArr[2] || '', time: pSizhuArr[3] || '',
+        yearGanChar: (pSizhuArr[0]||'戊')[0],
+        solarDate: pAstrolabe.solarDate || pDateStr,
+        lunarDateFull: pAstrolabe.lunarDate
+      };
+      reportData.partner.sihua = SIHUA[reportData.partner.bazi.yearGanChar] || SIHUA['戊'];
+      reportData.partner.juInfo = { ju: pAstrolabe.fiveElementsClass };
+      // 为伴侣也计算安星
+      var pRiGan = (pSizhuArr[2]||'戊')[0];
+      var pLunarDay = 1;
+      var pDayNames = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+      for (var pdi=0; pdi<pDayNames.length; pdi++) {
+        if (pAstrolabe.lunarDate.indexOf(pDayNames[pdi])>=0) { pLunarDay=pdi+1; break; }
+      }
+      var pJuNumMap = { '水二局':2, '木三局':3, '金四局':4, '土五局':5, '火六局':6 };
+      var pJuNum = pJuNumMap[pAstrolabe.fiveElementsClass] || 5;
+      var pQiGongMap = { 2:1, 3:4, 4:11, 5:6, 6:10 };
+      var pQiGong = pQiGongMap[pJuNum] || 1;
+      var pShang = Math.floor(pLunarDay / pJuNum);
+      var pRemainder = pLunarDay % pJuNum;
+      var pZiweiGong;
+      if (pRemainder===0) pZiweiGong = (2+pShang-1)%12;
+      else if (pLunarDay < pJuNum) pZiweiGong = pQiGong;
+      else pZiweiGong = (pQiGong+pShang)%12;
+      var pTianfuGong = ((4-pZiweiGong)%12+12)%12;
+      reportData.partner.starPositions = {
+        ziwei: pZiweiGong,
+        tianji: (pZiweiGong-1+12)%12, taiyang:(pZiweiGong-3+12)%12, wuqu:(pZiweiGong-4+12)%12,
+        tiantong:(pZiweiGong-5+12)%12, lianzhen:(pZiweiGong-8+12)%12,
+        tianfu: pTianfuGong,
+        taiyin:(pTianfuGong+1)%12, tanlang:(pTianfuGong+2)%12, jumeng:(pTianfuGong+3)%12,
+        tianxiang:(pTianfuGong+4)%12, tianliang:(pTianfuGong+5)%12, qisha:(pTianfuGong+6)%12,
+        pojun:(pTianfuGong+10)%12
+      };
+      reportData.partner.ziweiGong = pZiweiGong;
+    }
+
+    if (currentProduct === 4) { renderPartnerReport(); }
+    else { renderReport(); }
+    console.log('Report generated (iztro):', reportData);
+  } catch (e) {
+    console.error('Error:', e);
+    document.getElementById('reportContent').innerHTML =
+      '<div style="color:red;padding:20px;text-align:center;"><h3>报告生成遇到问题</h3><p>' + e.message + '</p><p style="font-size:12px;color:#666;">请截图联系客服</p></div>';
+  }
+}
+
+// ===== 命盘可视化 2.0 (文墨天机风格: 庙旺陷·流年·小限·大限·SVG覆盖) =====
+function renderChart(astrolabe, bazi, sihua, juInfo, user) {
+  var starNames = { ziwei:'紫微', tianji:'天机', taiyang:'太阳', wuqu:'武曲', tiantong:'天同', lianzhen:'廉贞', tianfu:'天府', taiyin:'太阴', tanlang:'贪狼', jumeng:'巨门', tianxiang:'天相', tianliang:'天梁', qisha:'七杀', pojun:'破军' };
+  var SP = reportData.starPositions || {};
+  // 星亮度(来自iztro majorStars.type)
+  var brightnessMap = {};
+  for (var pi=0; pi<12; pi++) {
+    var pp = astrolabe.palaces[pi];
+    if (pp.majorStars) {
+      for (var ms=0; ms<pp.majorStars.length; ms++) {
+        brightnessMap[pp.majorStars[ms].name] = pp.majorStars[ms].type || '';
+      }
+    }
+  }
+  // 星亮度简写
+  var BL = { '庙':'庙', '旺':'旺', '得':'得', '利':'利', '平':'平', '不':'陷', '陷':'陷' };
+  function blTag(type) { var t = BL[type] || ''; return t ? '<span class="blight">'+t+'</span>' : ''; }
+
+  // 星色(按五行)
+  var starColor = {
+    '紫微':'s-z', '天府':'s-z', '武曲':'s-r', '七杀':'s-r', '破军':'s-r', '贪狼':'s-r', '廉贞':'s-r',
+    '太阳':'s-b', '天机':'s-b', '天同':'s-b', '太阴':'s-b', '巨门':'s-b', '天相':'s-b', '天梁':'s-b'
+  };
+
+  var gridPos = [
+    {r:3,c:2},{r:3,c:1},{r:3,c:0},{r:2,c:0},{r:1,c:0},{r:0,c:0},
+    {r:0,c:1},{r:0,c:2},{r:0,c:3},{r:1,c:3},{r:2,c:3},{r:3,c:3}
+  ];
+  
+  var g = [[],[],[],[]];
+  for(var r=0;r<4;r++){ g[r]=['','','','']; }
+  
+  // 流年基准(命宫地支对应的起始流年, 标准 紫微斗数流年从命宫开始编号 1, 每宫+1)
+  // 小限: 男命顺行从命宫=1, 女命逆行; 简化为标准值
+  // 实际紫微斗数中 流年=地支宫对应年份末位数; 小限=出生年+age
+  
+  var palaces = astrolabe.palaces;
+  var mingBranch = astrolabe.earthlyBranchOfSoulPalace;
+  var mingIdx = BRANCH.indexOf(mingBranch);
+  var gender = (user.gender === '女') ? '女' : '男';
+  
+  for(var i=0;i<12;i++){
+    var p = palaces[i];
+    var bi = BRANCH.indexOf(p.earthlyBranch);
+    if(bi<0) continue;
+    var pos = gridPos[bi];
+    
+    // 主星(倪师安星)
+    var starsHere = [];
+    for (var sk in SP) {
+      if (SP[sk] === bi) {
+        var sn = starNames[sk] || sk;
+        var sc = starColor[sn] || 's-b';
+        var bt = blTag(brightnessMap[sn]);
+        var sTag = '';
+        if (sihua.lu === sn) sTag = '<span class="bl-sh sh-l">禄</span>';
+        else if (sihua.quan === sn) sTag = '<span class="bl-sh sh-q">权</span>';
+        else if (sihua.ke === sn) sTag = '<span class="bl-sh sh-k">科</span>';
+        else if (sihua.ji === sn) sTag = '<span class="bl-sh sh-j">忌</span>';
+        starsHere.push('<span class="'+sc+'">'+sn+'</span>'+bt+sTag);
+      }
+    }
+    // 辅星(iztro)
+    var auxStars = '';
+    if(p.minorStars && p.minorStars.length>0){
+      auxStars = p.minorStars.map(function(s){return '<span class="bl-aux">'+s.name+'</span>';}).join(' ');
+    }
+    // 空宫标记
+    if(starsHere.length===0 && p.majorStars && p.majorStars.length>0){
+      starsHere.push('<span class="bl-empty">借'+p.name+'星</span>');
+    }
+    
+    // 流年(标准 紫微斗数: 从地支尾数算)
+    var liunians = [];
+    for(var ln=bi; ln<120; ln+=12){ if(liunians.length<5 && ln>0) liunians.push(ln); }
+    if(liunians.length===0) liunians = [1,13,25,37,49];
+    
+    // 小限(简化: 出生年虚岁1从命宫起, 顺行)
+    var xiaoxians = [];
+    var xxBase = (mingIdx - bi + 12) % 12; // 命宫偏移
+    for(var xx=1-xxBase; xx<60; xx+=12){ if(xx>0 && xiaoxians.length<5) xiaoxians.push(xx); }
+    
+    // 大限
+    var stageAge = '';
+    if(p.stage && p.stage.range){
+      stageAge = '<div class="bl-age">'+p.stage.range[0]+'~'+p.stage.range[1]+'</div>';
+    }
+    
+    var bodyTag = p.isBodyPalace ? '<span class="bl-body">身</span>' : '';
+    var cornerBranch = '<div class="bl-corner">'+p.earthlyBranch+'</div>';
+    
+    // 天干染色
+    var ganColor = { '甲':'#228B22','乙':'#228B22','丙':'#CC0000','丁':'#CC0000','戊':'#B8860B','己':'#B8860B','庚':'#708090','辛':'#708090','壬':'#1E90FF','癸':'#1E90FF' };
+    var hgc = ganColor[p.heavenlyStem] || '#666';
+    
+    g[pos.r][pos.c] = '<div class="chart-cell chart-cell-v2">'+
+      '<div class="bl-hdr"><span style="color:'+hgc+'">'+p.heavenlyStem+'</span>'+p.earthlyBranch+' '+p.name+bodyTag+'</div>'+
+      '<div class="bl-main">'+ (starsHere.length>0 ? starsHere.join(' ') : '<span class="bl-empty2">---</span>') +'</div>'+
+      (auxStars ? '<div class="bl-aux-row">'+auxStars+'</div>' : '')+
+      '<div class="bl-flow">流:'+liunians.join(',')+'</div>'+
+      '<div class="bl-flow">小:'+xiaoxians.join(',')+'</div>'+
+      stageAge + cornerBranch +
+      '</div>';
+  }
+  
+  // 中心面板
+  var sizhuArr = bazi.year ? (bazi.year+' '+bazi.month+' '+bazi.day+' '+bazi.time).split(' ') : ['','','',''];
+  var centerHtml = '<div class="chart-cell chart-center">'+
+    '<div class="bl-cttl">'+juInfo.ju+' · '+(user.name||'')+' · '+bazi.yearGanChar+'年'+sihua.lu+'禄</div>'+
+    '<div style="display:flex;justify-content:space-around;font-size:7px;margin:2px 0;">'+
+      '<div>命:'+astrolabe.earthlyBranchOfSoulPalace+'</div><div>身:'+astrolabe.earthlyBranchOfBodyPalace+'</div>'+
+    '</div>'+
+    '<table class="bl-sz"><tr><th colspan="4">四柱</th></tr>'+
+    '<tr><td>'+sizhuArr[0]+'</td><td>'+sizhuArr[1]+'</td><td>'+sizhuArr[2]+'</td><td>'+sizhuArr[3]+'</td></tr>'+
+    '</table>'+
+    '<div class="bl-sh-bar">'+
+      '<span class="sh-l">禄:'+sihua.lu+'</span>'+
+      '<span class="sh-q">权:'+sihua.quan+'</span>'+
+      '<span class="sh-k">科:'+sihua.ke+'</span>'+
+      '<span class="sh-j">忌:'+sihua.ji+'</span>'+
+    '</div>'+
+    '</div>';
+  
+  var html = '<div class="chart-container-v2">'+
+    '<div class="report-section-title"><span class="icon">🪐</span>斗数命盘</div>'+
+    '<div class="chart-grid-v2">';
+  for(var r=0;r<4;r++){
+    for(var c=0;c<4;c++){
+      if(r>=1&&r<=2&&c>=1&&c<=2){
+        if(r===1&&c===1) html += centerHtml;
+      } else {
+        html += g[r][c]||'<div class="chart-cell chart-cell-v2 chart-empty-v2"></div>';
+      }
+    }
+  }
+  // SVG overlay (对宫线 + 三合三角)
+  html += '<svg class="chart-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">'+
+    '<path d="M37.5,87.5 L62.5,12.5 Z M50,87.5 L50,12.5 Z M87.5,87.5 L12.5,12.5 Z M87.5,62.5 L12.5,37.5 Z M87.5,37.5 L12.5,62.5 Z M87.5,12.5 L12.5,87.5 Z" fill="none" stroke="rgba(212,175,55,0.25)" stroke-width="0.3" stroke-dasharray="1,1"/>'+
+    '<path d="M12.5,87.5 L37.5,12.5 L87.5,62.5 Z" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="0.2" stroke-dasharray="0.8,0.5"/>'+
+    '<path d="M12.5,12.5 L87.5,37.5 L37.5,87.5 Z" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="0.2" stroke-dasharray="0.8,0.5"/>'+
+    '<path d="M87.5,12.5 L62.5,87.5 L12.5,37.5 Z" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="0.2" stroke-dasharray="0.8,0.5"/>'+
+    '<path d="M87.5,87.5 L12.5,62.5 L62.5,12.5 Z" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="0.2" stroke-dasharray="0.8,0.5"/>'+
+  '</svg>'+
+  '<div class="dir-lbl" style="top:2px;left:2px">南东</div>'+
+  '<div class="dir-lbl" style="top:2px;left:50%;transform:translateX(-50%)">南</div>'+
+  '<div class="dir-lbl" style="top:2px;right:2px">南西</div>'+
+  '<div class="dir-lbl" style="right:2px;top:25%">西南</div>'+
+  '<div class="dir-lbl" style="right:2px;top:50%;transform:translateY(-50%)">西</div>'+
+  '<div class="dir-lbl" style="right:2px;top:75%">西北</div>'+
+  '<div class="dir-lbl" style="right:2px;bottom:2px">北西</div>'+
+  '<div class="dir-lbl" style="bottom:2px;left:50%;transform:translateX(-50%)">北</div>'+
+  '<div class="dir-lbl" style="bottom:2px;left:2px">北东</div>'+
+  '<div class="dir-lbl" style="left:2px;bottom:25%">东北</div>'+
+  '<div class="dir-lbl" style="left:2px;top:50%;transform:translateY(-50%)">东</div>'+
+  '<div class="dir-lbl" style="left:2px;top:25%">东南</div>'+
+  '</div></div>';
+  
+  return html;
+}
+
+// ===== 性格分析（倪师体系：命宫星性+五行局+四化+身宫综合） =====
+function getPersonalityAnalysis(astrolabe, SP, sihua, juInfo, user) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var mingBranch = astrolabe.earthlyBranchOfSoulPalace;
+  var mingIdx = BRANCH.indexOf(mingBranch);
+  var shenBranch = astrolabe.earthlyBranchOfBodyPalace;
+  var shenIdx = BRANCH.indexOf(shenBranch);
+  
+  var mingStars = [];
+  for (var sk in SP) { if (SP[sk]===mingIdx) mingStars.push(starNames[sk]||sk); }
+  var shenStars = [];
+  for (var sk2 in SP) { if (SP[sk2]===shenIdx) shenStars.push(starNames[sk2]||sk2); }
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">🧠</span>性格分析</div><div class="report-text">';
+  
+  // 命宫星性
+  html += '<p><span class="highlight">命宫特质（'+mingBranch+'）：</span>';
+  if (mingStars.length===0) {
+    html += '命宫无主星，先天性格底色不固定。外在表现受迁移宫影响更大——在外比在家更出色，能根据环境灵活调整自己的行为模式。为人可塑性极强，不设限。';
+  } else {
+    html += mingStars.join('、')+'坐命。';
+    var natures = {
+      '紫微':'天生具有领导气质，自尊心强，不甘人下。有贵人运，但必须左辅右弼来会格局才完整。做事有主见，不喜欢被人指挥。',
+      '天机':'聪明善思，思维敏捷，适合策划分析类工作。但容易想太多，行动力稍弱。心地善良但多疑。',
+      '太阳':'热情开朗，乐于助人，人缘好。男命主事业，女命主感情。光明磊落，不喜欢暗箱操作。',
+      '武曲':'刚毅果断，正财运强，适合金融、管理行业。性格较刚硬，需柔和待人。做事一板一眼，有执行力。',
+      '天同':'福气深厚，性格温和，生活态度随遇而安。不喜欢争抢，但容易缺乏进取心。人缘好，别人愿意帮他。',
+      '廉贞':'桃花星入命，感情丰富。外表清秀有魅力。加上天府则个子不高但气质佳。内心细腻但外显冷峻。',
+      '天府':'南斗帝星，稳重厚道，财运稳定。性格温和正派，是可靠的人。有领导力但不会过于强势。',
+      '太阴':'阴柔细腻，情感丰富。女命代表母亲/感情，易得女性贵人相助。内在感情世界丰富。',
+      '贪狼':'欲望星入命，多才多艺但桃花重。亥子丑宫为桃花格，午宫则属武官格。社交手腕灵活。',
+      '巨门':'口才出众但容易惹口舌。化禄则开口运佳，化忌则易生是非。说话直来直去不拐弯。',
+      '天相':'印星入命，为人谨慎公平，适合辅佐型工作。待人接物有分寸，不轻易得罪人。',
+      '天梁':'荫星护佑，有化解危机的能力，寿命较长。心地善良，乐于助人，适合医疗教育。',
+      '七杀':'将星入命，性格刚烈果断，有开创力。身宫逢七杀则终生劳碌。独立意识极强。',
+      '破军':'破旧立新之星，性格不拘一格，适合创新变革。不按常理出牌，婚姻多波折需经营。'
+    };
+    mingStars.forEach(function(s){ if(natures[s]) html += natures[s]+' '; });
+  }
+  html += '</p>';
+  
+  // 五行局影响
+  html += '<p><span class="highlight">五行局影响（'+juInfo.ju+'）：</span>';
+  var wuxingNatures = {
+    '木三局': '木性仁慈正直，有理想抱负，注重成长。如树木般扎根，厚积薄发。性格温和但有韧性，适合长期规划。',
+    '火六局': '火性热情奔放，行动力强，但易冲动。如火般热烈，做事雷厉风行。需注意避免过度消耗自己。',
+    '土五局': '土性厚重稳定，做事踏实，注重积累。如大地般稳重，不急不躁。适合稳扎稳打的发展路线。',
+    '金四局': '金性刚毅果断，执行力强，有决断力。如金属般锋利进取，该出手时就出手。适合金融、管理行业。',
+    '水二局': '水性聪明灵活，适应力强，善于变通。如水般柔和，顺势而为。学习能力强，能快速适应环境。'
+  };
+  html += (wuxingNatures[juInfo.ju] || juInfo.ju+'性主导') + '</p>';
+  
+  // 身宫影响
+  html += '<p><span class="highlight">身宫影响（'+shenBranch+'）：</span>身宫代表后天精力投向与执着点。';
+  var shenPalace = null;
+  for (var pi=0;pi<12;pi++) { if (astrolabe.palaces[pi].earthlyBranch===shenBranch) { shenPalace = astrolabe.palaces[pi]; break; } }
+  if (shenPalace) {
+    var shenGongName = shenPalace.name;
+    html += '身宫在<span class="highlight">'+shenGongName+'</span>，说明此生的核心关注和精力会集中在这个领域。';
+    if (shenPalace.isBodyPalace) {
+      var shenTips = {
+        '命宫':'精力聚焦自我成长，一生都在不断提升自己。',
+        '财帛':'注重经济独立，女性一定要有自己的事业。',
+        '官禄':'事业是人生第一要义，工作狂倾向明显。',
+        '迁移':'宜往外发展，在外地或海外更有作为。',
+        '夫妻':'感情婚姻是此生核心，家庭生活占生活重心。',
+        '福德':'注重精神享受和生活品质，懂得享受人生。'
+      };
+      html += shenTips[shenGongName] || '';
+    }
+  }
+  html += '</p>';
+  
+  // 四化性格影响
+  html += '<p><span class="highlight">四化性格影响：</span>';
+  if (sihua.lu) html += sihua.lu+'化禄使人性格乐观开朗，懂得享受，但有时会过于守财。';
+  if (sihua.quan) html += sihua.quan+'化权使人有掌控欲，做事有主见，性格刚强。';
+  if (sihua.ke) html += sihua.ke+'化科使人注重名声才艺，有专业追求，文采出众。';
+  if (sihua.ji) html += sihua.ji+'化忌使人在这方面容易想不开，需要学会放下执念。';
+  html += '</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+// ===== 健康分析（倪师体系：疾厄宫+中医经脉流注） =====
+function getHealthAnalysis(astrolabe, SP, sihua) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var jiPalace = getPalaceByGong(astrolabe, '疾厄'); // 疾厄宫
+  
+  var bi = BRANCH.indexOf(jiPalace.earthlyBranch);
+  var jiStars = [];
+  for (var sk in SP) { if (SP[sk]===bi) jiStars.push(starNames[sk]||sk); }
+  
+  var jingluoMap = {
+    0:'胆经（子时经脉：肝胆系统）', 1:'肝经（丑时经脉：肝脏/解毒功能）',
+    2:'肺经（寅时经脉：呼吸系统）', 3:'大肠经（卯时经脉：排泄系统）',
+    4:'胃经（辰时经脉：消化系统）', 5:'脾经（巳时经脉：免疫系统）',
+    6:'心经（午时经脉：先天心脏病/心血系统）', 7:'小肠经（未时经脉：吸收系统）',
+    8:'膀胱经（申时经脉：泌尿系统）', 9:'肾经（酉时经脉：肾脏/妇科）',
+    10:'心包经（戌时经脉：后天心脏病）', 11:'三焦经（亥时经脉：内分泌系统）'
+  };
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">💊</span>健康分析（倪师体系·经脉流注）</div><div class="report-text">';
+  
+  html += '<p><span class="highlight">疾厄宫（'+jiPalace.heavenlyStem+jiPalace.earthlyBranch+'）：</span>';
+  if (jiStars.length>0) {
+    html += '主星'+jiStars.join('、')+'在疾厄宫。';
+    if (jiStars.indexOf('天同')>=0) html += '天同在疾厄宫，需注意情绪引发的身体问题，肝经容易郁结。倪师说"肝经郁结的人，做什么决策都是错的"。';
+    if (jiStars.indexOf('天机')>=0) html += '天机在疾厄，思虑过度易伤身，神经系统和内分泌需关注。';
+    if (jiStars.indexOf('太阴')>=0) html += '太阴在疾厄，女性需注意妇科问题，男性注意泌尿系统。';
+    if (jiStars.indexOf('贪狼')>=0) html += '贪狼在疾厄，需注意生活作息规律，避免纵欲过度伤身。';
+  } else {
+    html += '疾厄宫无主星，先天体质尚可，但仍需关注对应经脉的保养。';
+  }
+  html += '</p>';
+  
+  html += '<p><span class="highlight">经脉对应：</span>疾厄宫地支'+jiPalace.earthlyBranch+'对应'+jingluoMap[bi]+'。此经脉是先天身体较弱之处，需重点养护。倪师强调保持经脉通畅——每天运动出汗是疏通经脉最好的方法。</p>';
+  
+  html += '<p><span class="highlight">倪师健康六大标准：</span>①双足发热 ②睡眠正常 ③食欲开 ④二便利 ⑤精神好 ⑥心情愉快。这六项都达标，说明身体没有问题。任何一项出问题，都是身体在发出信号。</p>';
+  
+  html += '<p><span class="highlight">日常养护建议：</span>保持规律运动（快走30分钟以上），经络自然通畅。饮食清淡，七分饱。晚上11点前入睡，顺应子午流注。情绪是第一大杀手——心态乐观比任何补药都重要。倪师说"补能恋邪，没事别补"。</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+// ===== 深度事业财运分析（产品3+） =====
+function getDeepCareerAnalysis(astrolabe, SP, sihua, juInfo, user) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var palaces = astrolabe.palaces;
+  var gl = getPalaceByGong(astrolabe, '官禄'), cb = getPalaceByGong(astrolabe, '财帛'), ming = getPalaceByGong(astrolabe, '命宫');
+  
+  var glStars = [], cbStars = [], mingStars = [];
+  for (var sk in SP) {
+    if (SP[sk]===BRANCH.indexOf(gl.earthlyBranch)) glStars.push(starNames[sk]||sk);
+    if (SP[sk]===BRANCH.indexOf(cb.earthlyBranch)) cbStars.push(starNames[sk]||sk);
+  }
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">💼</span>事业财运深度分析</div><div class="report-text">';
+  
+  // 官禄宫
+  html += '<p><span class="highlight">官禄宫（'+gl.heavenlyStem+gl.earthlyBranch+'）——事业格局：</span>';
+  if (glStars.length>0) {
+    html += glStars.join('、')+'守官禄。';
+    var careerMap = {
+      '紫微':'紫微在官禄，有领导才能，适合管理、自主创业。需左辅右弼支持方能大展宏图。建议广结人脉，借力发展。',
+      '天机':'天机在官禄，适合策划、分析、咨询、IT类脑力工作。智慧型人才，但需将想法转化为行动力。',
+      '太阳':'太阳在官禄，适合需要曝光度的工作如销售、传媒、公关。男命事业运更好。主动展示自己是关键。',
+      '武曲':'武曲在官禄，正财旺事业，适合金融、会计、管理岗。执行力强，做事有条理。发挥理财优势，稳健发展。',
+      '天同':'天同在官禄，适合轻松节奏的工作如创意、服务、教育。不宜高压环境。找到兴趣所在，做喜欢的事。',
+      '廉贞':'廉贞在官禄，适合技术型、精细型工作如IT、工程、手工艺。专注力强，建议考取专业资质。',
+      '天府':'天府在官禄，库星守业，适合稳定行业如行政、国企、房产。守成能力大于开创，打好基础再图扩张。',
+      '太阴':'太阴在官禄，适合财务、文化艺术、服务行业。得女性贵人相助利于事业发展。',
+      '贪狼':'贪狼在官禄，多才多艺但易分心，适合娱乐、艺术、社交类工作。专注一两个方向深挖。',
+      '巨门':'巨门在官禄，口才职业方向如法律、教育、咨询。化禄开口运佳，化忌则需防口舌。',
+      '天相':'天相在官禄，印星持重，适合辅佐型工作如行政、人事、助理。稳健可靠但不善开拓。',
+      '天梁':'天梁在官禄，适合教育、医疗、公益行业。化科更佳，发挥助人天赋。',
+      '七杀':'七杀在官禄，将星入事业，适合军警、安保、竞技体育等需要魄力的行业。',
+      '破军':'破军在官禄，适合创新变革型工作如互联网、设计、自由职业。频繁换工作属正常。积累核心竞争力。'
+    };
+    glStars.forEach(function(s){ if(careerMap[s]) html += careerMap[s]+' '; });
+  } else {
+    html += '官禄宫无主星，事业发展需靠自己摸索，方向不固定。建议多尝试不同领域，找到真正适合自己的赛道。';
+  }
+  html += '</p>';
+  
+  // 财帛宫
+  html += '<p><span class="highlight">财帛宫（'+cb.heavenlyStem+cb.earthlyBranch+'）——财运分析：</span>';
+  if (cbStars.length>0) {
+    html += cbStars.join('、')+'守财帛。';
+    var caiMap = {
+      '武曲':'武曲正财星守财帛，财运稳定，善于理财储蓄。正财运突出，适合靠专业技能赚钱。',
+      '天府':'天府库星守财帛，财库丰厚，有积蓄之福。钱财来得稳，守得住。',
+      '太阴':'太阴在财帛，天生有财气。女命太阴在财帛格主富。得女性贵人相助利于财运。',
+      '贪狼':'贪狼偏财星在财帛，偏财运旺，有暴发机会。但来去较快需守成。不宜过于投机。',
+      '天同':'天同福星在财帛，不愁吃穿，但缺乏大财格局。知足常乐，不贪不争反而有福。',
+      '紫微':'紫微在财帛，财运有贵人相助，收入档次较高，但花费也大。',
+      '廉贞':'廉贞在财帛，适合靠专业技术赚钱，专心致志干一行就能出成绩。'
+    };
+    cbStars.forEach(function(s){ if(caiMap[s]) html += caiMap[s]+' '; });
+  } else {
+    html += '财帛宫无主星，财运中平，需靠后天努力积累。量入为出，稳扎稳打。';
+  }
+  html += '</p>';
+  
+  // 综合建议
+  html += '<p><span class="highlight">职业方向建议：</span>';
+  html += '发挥'+juInfo.ju+'特质——'+(juInfo.ju.indexOf('土')>=0?'稳扎稳打，选择稳定行业深耕':'')+(juInfo.ju.indexOf('金')>=0?'果断决策，适合金融、法律、管理':'')+(juInfo.ju.indexOf('水')>=0?'灵活应变，适合销售、贸易、互联网':'')+(juInfo.ju.indexOf('木')>=0?'长远规划，适合教育、文化、科技研发':'')+(juInfo.ju.indexOf('火')>=0?'积极行动，适合创业、业务拓展':'')+'。';
+  if(sihua.lu) html += sihua.lu+'化禄带来财源机遇，把握该星所在宫位的方向。';
+  if(sihua.ji) html += sihua.ji+'化忌所在领域是风险点，提前做好防范。';
+  html += '</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+// ===== 深度感情分析（产品3+） =====
+function getDeepEmotionAnalysis(astrolabe, SP, sihua) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var palaces = astrolabe.palaces;
+  var fq = getPalaceByGong(astrolabe, '夫妻'), fd = getPalaceByGong(astrolabe, '福德');
+  
+  var fqStars = [], fdStars = [];
+  for (var sk in SP) {
+    if (SP[sk]===BRANCH.indexOf(fq.earthlyBranch)) fqStars.push(starNames[sk]||sk);
+    if (SP[sk]===BRANCH.indexOf(fd.earthlyBranch)) fdStars.push(starNames[sk]||sk);
+  }
+  // iztro原生对照
+  var fqIztroD = fq.majorStars ? fq.majorStars.map(function(s){return s.name;}) : [];
+  var fdIztroD = fd.majorStars ? fd.majorStars.map(function(s){return s.name;}) : [];
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">💕</span>感情婚姻深度分析</div><div class="report-text">';
+  
+  // 夫妻宫
+  html += '<p><span class="highlight">夫妻宫（'+fq.heavenlyStem+fq.earthlyBranch+'）：</span>';
+  if (fqStars.length>0) {
+    html += '主星'+fqStars.join('、')+'守夫妻宫。';
+    var fqMap = {
+      '紫微':'紫微在夫妻宫，配偶有贵气，条件不错。需尊重对方，不宜强势压制。配偶往往有一定社会地位。',
+      '天机':'天机在夫妻宫，配偶聪明灵活。沟通顺畅但对方心思活络，需注意沟通不畅时容易误会。',
+      '太阳':'太阳在夫妻宫，配偶热情开朗。女命太阳不宜落陷化忌，否则上不见父/中不见夫/下不见子。',
+      '武曲':'武曲在夫妻宫，配偶务实刚毅，经济稳定但感情表达较冷。需主动营造浪漫，不能等对方先主动。',
+      '天同':'天同在夫妻宫，感情温和融洽，但双方都可能懒散。需共同规划未来，不能一味安逸。',
+      '廉贞':'廉贞桃花在夫妻宫，感情丰富，配偶有魅力。廉破同宫则主生离或死别，需特别经营婚姻。',
+      '天府':'天府在夫妻宫，配偶稳重可靠，经济条件较好。婚姻稳定度高，是可靠的终身伴侣。',
+      '太阴':'太阴在夫妻宫，配偶温柔体贴。男命太阴化忌需注意婆媳关系，宜保持适当距离。',
+      '贪狼':'贪狼在夫妻宫，配偶有魅力但桃花也重。需建立充分信任，给对方空间但不能不管。',
+      '巨门':'巨门在夫妻宫，易有口角争执之象，需学会包容沟通。化忌则口舌升级为冷战甚至分居。',
+      '天相':'天相在夫妻宫，配偶为人公正，关系和谐但缺乏激情。平淡是真，细水长流。',
+      '天梁':'天梁在夫妻宫，配偶有长者风范，对命主照顾有加。年纪大些的更合适。',
+      '七杀':'七杀在夫妻宫，感情来得猛烈去得也快。不宜早婚，成熟后再结婚更稳妥。',
+      '破军':'破军在夫妻宫，婚姻多变动之象。需要双方共同努力维系，不宜早婚。'
+    };
+    fqStars.forEach(function(s){ if(fqMap[s]) html += fqMap[s]+' '; });
+  } else {
+    html += (fqIztroD.length>0 ? '<span style="color:var(--text-dim)">(iztro对照: '+fqIztroD.join('、')+') </span>' : '')+'倪师安星未在此宫放置主星';
+    html += '。先天婚姻平淡，靠后天经营。缘分虽不显但反而不会被星曜格局束缚。';
+  }
+  html += '</p>';
+  
+  // 福德宫
+  html += '<p><span class="highlight">福德宫（'+fd.heavenlyStem+fd.earthlyBranch+'）——婚姻质量根源：</span>';
+  if (fdStars.length>0) {
+    html += fdStars.join('、')+'守福德。';
+    var fdMap = {
+      '天同':'天同在福德宫，注重精神享受，懂得生活品质。婚姻中追求的是舒适感与精神契合。',
+      '太阴':'太阴在福德宫，内心情感丰富，享受独处的宁静。对感情的要求较高，宁缺毋滥。',
+      '紫微':'紫微在福德宫，对生活品质要求高，追求高层次的享受。希望配偶能与自己并肩。',
+      '贪狼':'贪狼在福德宫，对美好事物有强烈追求欲望。感情中追求新鲜感和刺激感。',
+      '天机':'天机在福德宫，内心活动丰富，容易想太多。需要配偶理解自己的敏感。'
+    };
+    fdStars.forEach(function(s){ if(fdMap[s]) html += fdMap[s]+' '; });
+  }
+  html += '</p>';
+  
+  // 倪师核心提示
+  html += '<p><span class="highlight" style="color:var(--gold)">倪师断语：</span>夫妻宫必须与福德宫同看——福德宫是婚姻的根源，夫妻宫是婚姻的表象。夫妻宫再好，福德宫有破，婚姻也不会幸福。反之福德宫好，即便夫妻宫平平，婚姻也能过得好。'+(sihua.ji?'特别注意：'+sihua.ji+'化忌，此生在该领域是课题，需反复修炼方能化解。':'')+'</p>';
+  
+  // 感情建议
+  html += '<p><span class="highlight">感情经营建议：</span>';
+  html += '①选择一个命宫落入你夫妻宫的人，天然契合度最高。';
+  html += '②如果对方命宫是你迁移宫，在外发展会更好，但距离产生美。';
+  html += '③感情不是算出来的，是经营出来的。命盘只是参考，日复一日的用心相处才是根本。';
+  html += '</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+// ===== 化忌辩证法（倪师体系 · 核心） =====
+function getHuajiDialectic(sihua, SP, astrolabe) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var jiStar = sihua.ji || '';
+  var jiGong = -1;
+  for (var sk in SP) { if (starNames[sk]===jiStar) { jiGong = SP[sk]; break; } }
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">⚡</span>化忌辩证法（倪师体系·核心心法）</div><div class="report-text">';
+  
+  html += '<p style="color:var(--gold)"><span class="highlight">【倪师化忌辩证心法】</span></p>';
+  html += '<p>化忌不是单纯的"凶"，而是今生的<span class="highlight">课题</span>——化忌所在宫位，是你此生必须反复修炼的地方。所有大灾大难都源自这个宫位，但所有大悟大彻也源自这个宫位。</p>';
+  
+  if (jiStar && jiGong>=0) {
+    var jiPalace = null;
+    for (var pi=0;pi<12;pi++) { if (BRANCH.indexOf(astrolabe.palaces[pi].earthlyBranch)===jiGong) { jiPalace=astrolabe.palaces[pi]; break; } }
+    var gongName = jiPalace ? jiPalace.name : BRANCH[jiGong]+'宫';
+    var gongMap = { '命宫':0,'兄弟':1,'夫妻':2,'子女':3,'财帛':4,'疾厄':5,'迁移':6,'交友':7,'官禄':8,'田宅':9,'福德':10,'父母':11 };
+    var gongIdxMap = gongMap[gongName] || -1;
+    
+    html += '<p><span class="highlight">你的化忌：</span>'+jiStar+'化忌入<span class="highlight">'+gongName+'</span>（地支'+BRANCH[jiGong]+'）。</p>';
+    
+    // 分星分宫详解
+    if (jiStar==='文昌') {
+      var wcMap = {
+        '命宫':'文昌化忌入命宫——读书考试容易有小失误，文书合同需要格外仔细。不是能力不够，是粗心导致。此生<span class="highlight">不要轻易为人作保</span>，任何签字盖章都要反复检查。适合做规则明确、流程清晰的工作——越是模糊地带越容易出错。',
+        '财帛':'文昌化忌在财帛宫——正财运有波折。合同签约、投资理财方面容易出纰漏。好在文昌忌不是破大财，而是小钱被扣。化解：<span class="highlight">重大财务决定找专业人士把关</span>，不要自己拍脑袋。',
+        '官禄':'文昌化忌在官禄宫——事业上文书方面易惹是非。写报告被挑刺、做方案被质疑。但文昌化忌恰恰逼着你文字功底过硬。化解：<span class="highlight">每份文件都当做考卷来对待</span>，细节做到位自然万事无忧。',
+        '夫妻':'文昌化忌在夫妻宫——婚约文书容易出问题。签婚前协议要特别小心。平时多沟通少写纸条微信吐槽——文字留下痕迹最容易引发矛盾。化解：<span class="highlight">感情的事当面谈，别靠文字</span>。',
+        '交友':'文昌化忌在交友宫——朋友合作文书出问题。合伙协议、合同条款容易有漏洞。不建议跟朋友做复杂商业合伙。化解：<span class="highlight">帮朋友的忙可以，但不要替人签字</span>。',
+        '福德':'文昌化忌在福德宫——精神层面容易内耗。脑子里反复想着同一件事，过度思虑。化解：<span class="highlight">多动笔写出来</span>——写出来的过程就是疏解。文昌忌的解法恰恰是多用文昌。'
+      };
+      if (wcMap[gongName]) {
+        html += '<p><span class="highlight">文昌化忌在'+gongName+'详解：</span>'+wcMap[gongName]+'</p>';
+      }
+    } else if (jiStar==='文曲') {
+      var wqMap = {
+        '命宫':'文曲化忌入命宫——口舌是非体质。说话直来直去容易得罪人，但心底不坏。化解：<span class="highlight">开口前三思</span>，重要场合少说多听。中年以后会自然化解，因为经历多了嘴自然就管住了。',
+        '夫妻':'文曲化忌在夫妻宫——夫妻间口角频繁。不是不爱，是话没说对。倪师说"少说话多做事"，文曲忌的夫妻要学会<span class="highlight">用行动表达</span>而不是用嘴。',
+        '官禄':'文曲化忌在官禄宫——职场口舌是非。被同事误解、被老板挑刺。但文曲口才好，化忌反而说明你的表达能力需要用在正道上。化解：<span class="highlight">把口才用在专业上</span>，别用在八卦上。'
+      };
+      if (wqMap[gongName]) html += '<p><span class="highlight">文曲化忌在'+gongName+'详解：</span>'+wqMap[gongName]+'</p>';
+    } else if (jiStar==='天同') {
+      html += '<p><span class="highlight">天同化忌在'+gongName+'解析：</span>天同星最怕"太舒服"。福星化忌就是福气来了接不住。'+
+        (gongName==='夫妻'?'在夫妻宫——情绪波动大，需要安全感。对方稍微冷淡就觉得不爱了。化解：多做事少胡思乱想，忙起来反而不会化忌。':'')+
+        (gongName==='命宫'?'在命宫——容易自我怀疑否定。不是命不好，是太敏感。化解：减少独处时间，多跟正能量的人在一起。':'')+
+        '</p>';
+    } else if (jiStar==='贪狼') {
+      html += '<p><span class="highlight">贪狼化忌在'+gongName+'解析：</span>贪狼主欲望+桃花+才艺。化忌在桃花星上，人际关系是最大课题。'+
+        (gongName==='夫妻'?'在夫妻宫尤为敏感——感情中容易"想要太多"，贪心导致失衡。化解：学会知足，把精力转移到兴趣爱好上。':'')+
+        (gongName==='福德'?'在福德宫——对美好事物的追求变成执念。太在意享受反而得不到享受。化解：把桃花转化为事业上的创意能力。':'')+
+        '</p>';
+    } else if (jiStar==='太阴') {
+      html += '<p><span class="highlight">太阴化忌在'+gongName+'解析：</span>太阴是月亮星，化忌就是月亮不亮——内心阴晴不定。'+
+        (gongName==='夫妻'?'在夫妻宫——男命不利妻缘，女命自己情绪化。解法：离开出生地发展，太阴到外地就不算化忌了。倪师说此法最灵。':'')+
+        (gongName==='命宫'?'在命宫——性格阴柔敏感，内心戏多。解法：多晒太阳多运动，阳气足了太阴自然化解。':'')+
+        '</p>';
+    }
+    
+    // 通用化忌心法
+    html += '<p><span class="highlight">通用化解心法：</span>化忌不是惩罚，是指引。知道它在哪个宫——提前在那个领域用心经营，化忌就变成了你最强的竞争优势。别人在这个领域摔跤，你不会。</p>';
+    
+    if (gongName==='夫妻') {
+      html += '<p style="color:var(--gold)"><span class="highlight">【倪师化忌合婚口诀】</span>夫妻宫化忌之人，要找一个<span class="highlight">八字跟你"不合"</span>的对象——对方命盘跟你的化忌错开，化忌就不会来。有人八字很不合，婚后大富大贵，就是这个道理。</p>';
+    }
+  } else {
+    html += '<p>此造无生年化忌，整体运势较为平稳。但流年化忌仍会到来——届时以"以果决行"的心态，提前规避即可。</p>';
+  }
+  
+  html += '<p><span class="highlight">核心心法：</span>倪师说"你来学算命的目的应该是：以果决行，消灾解厄。把果放在前面，再决定你今天要做的事情。"知道化忌在哪里，提前在那个领域做好准备，化忌就不可怕了。</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+// ===== 解灾三法（倪师体系） =====
+function getDisasterResolution(sihua, juInfo, user) {
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">🛡️</span>解灾三法（倪师体系·地理+人事超越天命）</div><div class="report-text">';
+  
+  html += '<p style="color:var(--gold)"><span class="highlight">【倪师解灾总纲】</span>命由天定，运由己造。天命只占三分之一——地理（阳宅风水）+ 人事（自身努力）可以超越天命。</p>';
+  
+  html += '<p><span class="highlight">第一法：阳宅调整（地理解灾）</span></p>';
+  html += '<p>① 主卧避开桃花位（命宫的对宫），放在文昌位（东南方）或财位（正北），以地理解命盘。</p>';
+  html += '<p>② 厨房不在西北（乾位，克父）或西南（坤位，克母）。灶台朝向与命宫三合方一致。</p>';
+  html += '<p>③ 床头不宜靠窗、不宜压梁、不宜对门。以九宫八卦方位配合命盘十二宫安床。</p>';
+  html += '<p>④ 根据'+juInfo.ju+'命局，'+
+    (juInfo.ju.indexOf('木')>=0?'木命宜住东或东南房间，房内放绿色植物助运。':'')+
+    (juInfo.ju.indexOf('火')>=0?'火命宜住南或东南房间，房内保持通风明亮。':'')+
+    (juInfo.ju.indexOf('土')>=0?'土命宜住西南或东北房间，房内色调偏暖黄。':'')+
+    (juInfo.ju.indexOf('金')>=0?'金命宜住西或西北房间，房内金属装饰有利。':'')+
+    (juInfo.ju.indexOf('水')>=0?'水命宜住北或西北房间，房内放置水族箱或水景。':'')+
+    '</p>';
+  
+  html += '<p><span class="highlight">第二法：人事调整（人间道解灾）</span></p>';
+  html += '<p>① 如果化忌在夫妻宫——<span class="highlight">选择八字不合的对象来解</span>。两人命盘合到，化忌就要来；不合，化忌反而不来。</p>';
+  html += '<p>② 如果命盘显示某十年有大灾——<span class="highlight">那一年不出国、不搬家、不投资，静待大运过去</span>。预先知道，预先规避。</p>';
+  html += '<p>③ 倪师说"未来一年没有大运，大限在前一年；未来十年没有大运，大限就在前十年。"——<span class="highlight">提前准备</span>就是最大的解灾法。</p>';
+  html += '<p>④ 多做好事、多结善缘。福德宫旺则灾自远离。一念善心可化解天刑。</p>';
+  
+  html += '<p><span class="highlight">第三法：心态调整（以果决行）</span></p>';
+  html += '<p>① 算命的目的不是让你认命，而是<span class="highlight">"以果决行，消灾解厄"</span>。先知道结果（命盘显示的果），再决定今天要做的事。</p>';
+  html += '<p>② 保持运动习惯——每天快走30分钟以上，经络自然通畅。倪师说"运动是最好的解灾药"。身体好，运势自然好。</p>';
+  html += '<p>③ 儒家说"天行健，君子自强不息"。命盘再好的格局，不努力也是浪费；命盘再不济，努力也可以改运。</p>';
+  html += '<p>④ <span class="highlight">坚信"坚心"二字</span>——易经64卦，一字总结就是"坚心"。坚持下去，没有过不去的坎。</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+function getPalaceByGong(astrolabe, gongName) {
+  for (var i=0;i<12;i++) { if (astrolabe.palaces[i].name===gongName) return astrolabe.palaces[i]; }
+  return null;
+}
+
+function renderReport() {
+  const { astrolabe, bazi, sihua, juInfo, patterns, age, user } = reportData;
+  let html = '';
+  var inputLabel = bazi.isLunarInput ? '（阴历输入）' : '（阳历输入）';
+
+  // 基本信息（双日期：阳历+农历）
+  html += '<div class="report-meta">'+
+    '<div class="report-meta-item"><div class="report-meta-label">姓名</div><div class="report-meta-value">'+user.name+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">性别</div><div class="report-meta-value">'+user.gender+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">阳历</div><div class="report-meta-value">'+bazi.solarDate+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">农历</div><div class="report-meta-value">'+bazi.lunarDateFull+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">输入</div><div class="report-meta-value">'+inputLabel+' '+bazi.inputDate+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">四柱</div><div class="report-meta-value">'+bazi.year+' '+bazi.month+' '+bazi.day+' '+bazi.time+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">五行局</div><div class="report-meta-value">'+juInfo.ju+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">命宫</div><div class="report-meta-value">'+astrolabe.earthlyBranchOfSoulPalace+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">身宫</div><div class="report-meta-value">'+astrolabe.earthlyBranchOfBodyPalace+'</div></div>'+
+    '</div>';
+
+  // 命盘图
+  html += renderChart(astrolabe, bazi, sihua, juInfo, user);
+
+  // 四化信息
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">☀️</span>生年四化（'+bazi.yearGanChar+'年）</div>'+
+    '<div class="report-tags">'+
+    '<span class="report-tag">化禄：'+sihua.lu+'</span>'+
+    '<span class="report-tag">化权：'+sihua.quan+'</span>'+
+    '<span class="report-tag">化科：'+sihua.ke+'</span>'+
+    '<span class="report-tag">化忌：'+sihua.ji+'</span>'+
+    '</div>'+
+    '<div class="report-text"><p>'+getSihuaAdvice(sihua, bazi.yearGanChar)+'</p></div>'+
+    '</div>';
+
+  // 命盘格局分析（使用我们的安星结果）
+  var chartPatterns = detectPatterns(reportData.starPositions, astrolabe, sihua);
+  if (chartPatterns.length > 0) {
+    html += '<div class="report-section"><div class="report-section-title"><span class="icon">🎯</span>命盘格局</div>'+
+      '<div class="report-tags">';
+    chartPatterns.forEach(function(p) { html += '<span class="report-tag">'+p.name+'</span>'; });
+    html += '</div><div class="report-text">';
+    chartPatterns.forEach(function(p) { html += '<p><span class="highlight">【'+p.name+'】</span>'+p.desc+'</p>'; });
+    html += '</div></div>';
+  }
+
+  // 入门体验：命宫简析+格局
+  if (currentProduct === 1) {
+    html += getMingGongBrief(astrolabe, reportData.starPositions, user);
+    html += '<div class="report-section"><div class="report-section-title"><span class="icon">🧠</span>性格简析</div><div class="report-text">'+
+      '<p>'+getMingStarNatureBrief(reportData.starPositions, astrolabe, juInfo)+'</p>'+
+      '</div></div>';
+  }
+
+  // 标准分析：性格+十二宫+事业+感情
+  if (currentProduct >= 2) {
+    html += getPersonalityAnalysis(astrolabe, reportData.starPositions, sihua, juInfo, user);
+    html += get12PalacesFull(astrolabe, reportData.starPositions);
+    html += getCareerAnalysis(astrolabe, reportData.starPositions, juInfo, sihua);
+    html += getEmotionAnalysis(astrolabe, reportData.starPositions, sihua);
+  }
+
+  // 深度解读：健康+深度事业感情+大限+流年三年+人生建议
+  if (currentProduct >= 3) {
+    html += getHealthAnalysis(astrolabe, reportData.starPositions, sihua);
+    html += getDeepCareerAnalysis(astrolabe, reportData.starPositions, sihua, juInfo, user);
+    html += getDeepEmotionAnalysis(astrolabe, reportData.starPositions, sihua);
+    html += getDaxianAnalysis(astrolabe, reportData.starPositions, sihua, age, user.gender);
+    html += getDetailedAdvice(astrolabe, reportData.starPositions, sihua, juInfo, user);
+    html += getHuajiDialectic(sihua, reportData.starPositions, astrolabe);
+    html += getDisasterResolution(sihua, juInfo, user);
+  }
+
+  // 免责声明
+  html += '<div class="report-section" style="margin-top:30px;border:1px solid rgba(212,175,55,0.15);border-radius:10px;padding:15px;background:rgba(212,175,55,0.03);">'+
+    '<div class="report-text" style="font-size:11px;color:var(--text-dim);text-align:center;line-height:1.8;">'+
+    '<p style="color:var(--gold);font-size:12px;margin-bottom:6px;">⚠️ 免责声明</p>'+
+    '<p>本报告由AI自动生成，仅供文化娱乐参考，不构成任何人生决策依据。</p>'+
+    '<p>命理分析源于中国传统文化，请理性对待，切勿迷信。</p>'+
+    '<p>人生道路由自己掌握，任何命盘分析都不能替代个人努力与判断。</p>'+
+    '</div></div>';
+
+  document.getElementById('reportContent').innerHTML = html;
+}
+
+// ===== 格局检测（倪海厦体系 · 50+常见格局） =====
+function detectPatterns(SP, astrolabe, sihua) {
+  var patterns = [];
+  var palaces = astrolabe.palaces;
+  var mingBranch = astrolabe.earthlyBranchOfSoulPalace;
+  var mingIdx = BRANCH.indexOf(mingBranch);
+  
+  // 辅助函数
+  var starsAt = function(idx) {
+    var result = [];
+    for (var sk in SP) { if (SP[sk]===idx) result.push(sk); }
+    return result;
+  };
+  
+  var mingStars = starsAt(mingIdx);       // 命宫
+  var qianStars = starsAt((mingIdx+8)%12); // 迁移宫(对宫)
+  var caiStars = starsAt((mingIdx+4)%12);  // 财帛宫
+  var guanStars = starsAt((mingIdx+10)%12);// 官禄宫
+  var fuStars = starsAt((mingIdx+2)%12);   // 夫妻宫
+  var fuDeStars = starsAt((mingIdx+10)%12);// 福德宫
+  var jiStars = starsAt((mingIdx+6)%12);   // 疾厄宫
+  var tianStars = starsAt((mingIdx+9)%12); // 田宅宫
+  var xiongStars = starsAt((mingIdx+1)%12);// 兄弟宫
+  
+  // 三方四正所有星
+  var spStars = [].concat(mingStars, qianStars, caiStars, guanStars);
+  
+  // ===== 甲、命宫格局 =====
+  
+  // 命无正曜格
+  if (mingStars.length === 0) {
+    patterns.push({name:'命无正曜格', desc:'命宫无十四主星，借对宫迁移宫星曜参看。此格之人外在表现受环境影响较大，为人灵活多变。先天命格不显，但反而不受格局束缚，后天可塑性极强。在外比在家更出色，适合外出发展。', rating:'中性'});
+  }
+  
+  // 紫微在午格
+  if (mingStars.indexOf('ziwei')>=0 && mingIdx===6) {
+    patterns.push({name:'紫微在午', desc:'紫微帝星居午宫庙旺，帝王之格，威权显赫。天生具有领导气质，有贵人运。但必须左辅右弼来会方能大贵，无辅弼则为孤星独守，格局受限。适合从政、管理、创业。', rating:'大吉'});
+  }
+  
+  // 紫府同宫格
+  if (hasBoth(mingStars, ['ziwei','tianfu'])) {
+    patterns.push({name:'紫府同宫格', desc:'紫微天府两大帝星同宫，富贵双全的上等格局。为人稳重厚道，处事周全，事业财运俱佳。府库深厚，有积蓄之福。但需注意有时过于保守，错失良机。', rating:'大吉'});
+  }
+  
+  // 紫杀同宫格
+  if (hasBoth(mingStars, ['ziwei','qisha'])) {
+    patterns.push({name:'紫杀格', desc:'紫微七杀同宫，化杀为权的大格局。帝星得将星辅佐，权威自成，领导力极强。做事果断，不畏艰难，适合军警、管理、创业等需魄力的行业。但择偶需柔克刚，过于强势易损夫妻感情。', rating:'吉'});
+  }
+  
+  // 紫破同宫格
+  if (hasBoth(mingStars, ['ziwei','pojun'])) {
+    patterns.push({name:'紫破格', desc:'紫微破军同宫，帝星配耗星。开创型格局，人生多变动但有突破力。适合创业发展，但过程波折较大。感情婚姻需特别经营，不宜早婚。', rating:'波动'});
+  }
+  
+  // 武府同宫格
+  if (hasBoth(mingStars, ['wuqu','tianfu'])) {
+    patterns.push({name:'武府同宫格', desc:'武曲正财配天府库星，财库双全的上等格局。刚毅果断之中有稳重，理财能力强。适合金融、管理、财会行业，财运稳定持久。', rating:'大吉'});
+  }
+  
+  // 武贪格
+  if (hasBoth(mingStars, ['wuqu','tanlang']) || hasBoth(qianStars, ['wuqu','tanlang'])) {
+    patterns.push({name:'武贪格', desc:'武曲正财配贪狼偏财，财星汇聚。财运极旺，善于抓住机遇，偏财运势突出。但贪狼桃花重，需防感情用事影响财运。暴发之后要懂得守成，否则来得快去得也快。', rating:'吉'});
+  }
+  
+  // 武杀格
+  if (hasBoth(mingStars, ['wuqu','qisha'])) {
+    patterns.push({name:'武杀格', desc:'武曲七杀同宫，财星配将星。性格刚烈果断，执行力极强。适合竞争性行业或需要魄力的岗位。但性格较刚硬，人际关系需柔和处理。', rating:'波动'});
+  }
+  
+  // 巨日格
+  if (hasBoth(mingStars, ['taiyang','jumeng'])) {
+    patterns.push({name:'巨日格', desc:'太阳巨门同宫，口才出众的表达型格局。能言善道，适合法律、教育、传媒、销售等行业。男命主贵气富贵，女命需防唠叨之嫌（女命巨日格宜嫁大七岁以上二婚夫化解）。巨门化禄更佳，化忌则口舌是非多。', rating:'中吉'});
+  }
+  
+  // 机梁格
+  if (hasBoth(mingStars, ['tianji','tianliang'])) {
+    patterns.push({name:'机梁格', desc:'天机天梁同宫，智慧与解厄之星的组合。聪明好学，善于分析，且有化解危机的能力。适合教育、咨询、医疗、技术行业。需防过于谨慎导致优柔寡断。', rating:'中吉'});
+  }
+  
+  // 廉破格
+  if (hasBoth(mingStars, ['lianzhen','pojun'])) {
+    patterns.push({name:'廉破格', desc:'廉贞桃花遇破军破旧立新之星。主生离或死别，感情多波折。但事业上反而有破旧立新的创造力和魄力。女命需特别注意婚姻经营，不宜早婚。', rating:'凶'});
+  }
+  
+  // 廉杀格
+  if (hasBoth(mingStars, ['lianzhen','qisha'])) {
+    patterns.push({name:'廉杀格', desc:'廉贞桃花配七杀将星，外表清秀内心刚烈。感情丰富但情绪波动大。事业上有决断力，但需防冲动决策。', rating:'凶'});
+  }
+  
+  // 廉府格
+  if (hasBoth(mingStars, ['lianzhen','tianfu'])) {
+    patterns.push({name:'廉府格', desc:'廉贞天府同宫，桃花遇库星。外表清秀，为人正派，做事有章法。个子不高但气质佳。财运稳定，但感情上外冷内热，需要伴侣主动理解。', rating:'吉'});
+  }
+  
+  // 同阴格
+  if (hasBoth(mingStars, ['tiantong','taiyin'])) {
+    patterns.push({name:'同阴格', desc:'天同太阴同宫，福星与月星汇聚，温和细腻的格局。情感丰富，生活品质要求高。适合艺术、文化、服务行业。需防过于安逸，缺乏进取心。', rating:'中吉'});
+  }
+  
+  // ===== 乙、特殊格局 =====
+  
+  // 杀破狼格局
+  var hasQS = spStars.indexOf('qisha')>=0;
+  var hasPJ = spStars.indexOf('pojun')>=0;
+  var hasTL = spStars.indexOf('tanlang')>=0;
+  if (hasQS && hasPJ && hasTL) {
+    patterns.push({name:'杀破狼格局', desc:'七杀、破军、贪狼在命宫三方四正汇聚，变动开创的大格局。一生多有重大转折，适合创业、变革型行业。有破而后立的特质，机遇与风险并存。动中求财，静中求稳。三星齐聚者，人生必有大起大落。', rating:'波动'});
+  }
+  
+  // 府相朝垣格
+  var allStars = [].concat(mingStars, caiStars, guanStars);
+  if (allStars.indexOf('tianfu')>=0 && allStars.indexOf('tianxiang')>=0) {
+    patterns.push({name:'府相朝垣格', desc:'天府与天相分守命宫三方，稳重保守的格局。理财能力强，宜公职或稳定发展。天府旺庙+天相得位则大吉，适合在大型机构、国企、政府机关发展。', rating:'吉'});
+  }
+  
+  // 机月同梁格
+  var tj = allStars.indexOf('tianji')>=0, ty = allStars.indexOf('taiyin')>=0;
+  var tt = allStars.indexOf('tiantong')>=0, tl = allStars.indexOf('tianliang')>=0;
+  if (tj && ty && tt && tl) {
+    patterns.push({name:'机月同梁格', desc:'天机、太阴、天同、天梁四颗文星会聚，典型的技术策划人才格局。头脑聪明，逻辑清晰，适合IT、工程、策划、咨询等行业。以技术服务大众最为适合，不宜从政。', rating:'大吉'});
+  }
+  
+  // 阳梁昌禄格
+  if ((allStars.indexOf('taiyang')>=0 && allStars.indexOf('tianliang')>=0) ||
+      (hasBoth(mingStars,['taiyang','tianliang']))) {
+    patterns.push({name:'阳梁昌禄格', desc:'太阳天梁会文昌禄存，考试功名大利。科举时代主状元及第，现代主学历高、考试运旺、专业技能突出。适合教育、法律、医疗等需要资质的行业。', rating:'大吉'});
+  }
+  
+  // 日月并明格
+  var hasSunHigh = false, hasMoonHigh = false;
+  for(var si=0;si<12;si++) {
+    var ss = starsAt(si);
+    if(ss.indexOf('taiyang')>=0 && (si===5||si===6)) hasSunHigh = true;
+    if(ss.indexOf('taiyin')>=0 && (si===10||si===11||si===0)) hasMoonHigh = true;
+  }
+  if(hasSunHigh && hasMoonHigh) {
+    patterns.push({name:'日月并明格', desc:'太阳太阴各自庙旺得位，日月同辉的上等格局。为人光明磊落，处事周全。太阴在亥子丑庙，太阳在巳午未旺——日月各自光明，命格光彩照人。', rating:'大吉'});
+  }
+  
+  // 日月反背格
+  var hasSunLow = false, hasMoonLow = false;
+  for(var si2=0;si2<12;si2++) {
+    var ss2 = starsAt(si2);
+    if(ss2.indexOf('taiyang')>=0 && (si2===9||si2===10||si2===11||si2===0)) hasSunLow = true;
+    if(ss2.indexOf('taiyin')>=0 && (si2===4||si2===5||si2===6)) hasMoonLow = true;
+  }
+  if(hasSunLow && hasMoonLow) {
+    patterns.push({name:'日月反背格', desc:'太阳太阴不得其位，日月昏暗。父母操心较多，六亲助力不足。离祖发展反而有利。奋斗白手起家型，需靠自己努力打拼。', rating:'凶'});
+  }
+  
+  // 火贪同宫格
+  for(var fi=0;fi<12;fi++) {
+    var fs = starsAt(fi);
+    if(hasBoth(fs,['tanlang'])) {
+      // 检查是否有火星同宫（从astrolabe minor stars中找）
+      // 注: 火星等煞星来自iztro的minorStars, 此处仅标记可能
+      // 实际判定需结合iztro输出的minorStars
+    }
+  }
+  
+  // 禄马交驰格
+  var hasLuMa = false;
+  for(var li=0;li<12;li++) {
+    var ls = starsAt(li);
+    if(ls.indexOf('tanlang')>=0) { hasLuMa = true; break; }
+  }
+  // 简化的三奇嘉会检测
+  if(sihua.lu && sihua.quan && sihua.ke) {
+    patterns.push({name:'三奇嘉会', desc:'生年化禄、化权、化科三齐全备，天时地利人和的上佳格局。化禄主财源机遇，化权主掌控进取，化科主名声才艺——三者会照，人生机遇丰富，事业有成。', rating:'大吉'});
+  }
+  
+  // 天乙拱命格（魁钺会照 - 实际需查iztro minorStars）
+  
+  // 化忌入命
+  // 实际需比较sihua各星的位置与命宫
+  
+  // 紫微孤星独守（有紫微但无左辅右弼）
+  if(mingStars.indexOf('ziwei')>=0 && mingStars.length===1) {
+    patterns.push({name:'紫微独坐', desc:'紫微帝星独坐命宫，有领导气质但缺乏辅佐之星。格局不如紫微+辅弼来得完整。需广结人脉、培养团队，方能发挥帝星之威。', rating:'中吉'});
+  }
+  
+  return patterns;
+}
+
+function hasBoth(arr, targets) {
+  return targets.every(function(t){ return arr.indexOf(t)>=0; });
+}
+
+// ===== 四化解读 =====
+function getSihuaAdvice(sihua, yearGan) {
+  var s = [];
+  if (sihua.lu) s.push(sihua.lu+'化禄，主财运机遇，该星所在宫位有财禄机缘');
+  if (sihua.quan) s.push(sihua.quan+'化权，主权力掌控，该星所在宫位宜积极争取');
+  if (sihua.ke) s.push(sihua.ke+'化科，主名声才艺，该星所在宫位利考试进修');
+  if (sihua.ji) s.push('需特别注意：'+sihua.ji+'化忌，该星所在宫位为问题焦点，应提前预防');
+  return s.join('；')+'。';
+}
+
+// ===== 入门：命宫简析 =====
+function getMingGongBrief(astrolabe, SP, user) {
+  var mp = getPalaceByGong(astrolabe, '命宫');
+  var starsHere = [];
+  for (var sk in SP) { if (SP[sk]===BRANCH.indexOf(mp.earthlyBranch)) starsHere.push(sk); }
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var starsCn = starsHere.map(function(s){return starNames[s]||s;});
+  var bodyInfo = mp.isBodyPalace ? '，身宫同宫'+(user.gender==='女'?'，女命身宫在命宫主意志坚定':'') : '';
+  return '<div class="report-section"><div class="report-section-title"><span class="icon">🏠</span>'+mp.name+'简析</div>'+
+    '<div class="report-text"><p>命宫坐'+mp.heavenlyStem+mp.earthlyBranch+
+    '，主星：'+(starsCn.length>0?starsCn.join('、'):'无主星（借对宫迁移宫星曜参看）')+
+    bodyInfo+'。'+
+    getMingStarNature(starsHere)+
+    '</p></div></div>';
+}
+
+function getMingStarNature(starKeys) {
+  var natures = {
+    ziwei: '紫微坐命，天生具有领导气质，有贵人运，但需左辅右弼来会方能大贵。为人自尊心强，不甘人下。',
+    tianji: '天机坐命，聪明善思，思维敏捷，适合策划分析类工作。但容易想太多，行动力稍弱。',
+    taiyang: '太阳坐命，热情开朗，乐于助人，人缘好。男命主事业，女命主感情，化忌则需注意与父/夫/子的关系。',
+    wuqu: '武曲坐命，刚毅果断，正财运强，适合金融、管理行业。性格较刚硬，需柔和待人。',
+    tiantong: '天同坐命，福气深厚，性格温和，生活态度随遇而安，但容易缺乏进取心。',
+    lianzhen: '廉贞坐命，桃花星入命，感情丰富。外表清秀有魅力，加上天府同宫则个子不高但气质佳。',
+    tianfu: '天府坐命，南斗帝星，稳重厚道，财运稳定。性格温和正派，是可靠的人。',
+    taiyin: '太阴坐命，阴柔细腻，情感丰富。女命代表母亲/感情，易得女性贵人相助。',
+    tanlang: '贪狼坐命，欲望星入命，多才多艺但桃花重。亥子丑宫为桃花格，午宫则属武官格。',
+    jumeng: '巨门坐命，口才出众但容易惹口舌。化禄则开口运佳，化忌则易生是非。',
+    tianxiang: '天相坐命，印星入命，为人谨慎公平，适合辅佐型工作。',
+    tianliang: '天梁坐命，荫星护佑，有化解危机的能力，寿命较长。适合医疗、教育行业。',
+    qisha: '七杀坐命，将星入命，性格刚烈果断，有开创力。身宫逢七杀则终生劳碌。',
+    pojun: '破军坐命，破旧立新之星，性格不拘一格，适合创新变革。婚姻多波折，需经营。'
+  };
+  if (starKeys.length===0) return '命宫无主星，命主外在表现受迁移宫影响更大，为人在外比在内更出色。';
+  return starKeys.map(function(s){return natures[s]||'';}).join(' ');
+}
+
+// 入门产品简版性格提示
+function getMingStarNatureBrief(SP, astrolabe, juInfo) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var mingBranch = astrolabe.earthlyBranchOfSoulPalace;
+  var mingIdx = BRANCH.indexOf(mingBranch);
+  var mingStars = [];
+  for (var sk in SP) { if (SP[sk]===mingIdx) mingStars.push(starNames[sk]||sk); }
+  if (mingStars.length===0) return '命宫无主星，性格底色不受单一星曜影响。为人灵活多变，可塑性极强。在外比在家更出色。'+juInfo.ju+'性主导，赋予命主稳重与变通兼备的特质。';
+  return '命坐'+mingStars.join('、')+'，'+getMingStarNature(mingStars.map(function(s){ for(var k in starNames){if(starNames[k]===s)return k;} return s; }))+'五行局为'+juInfo.ju+'，综合影响性格底色。';
+}
+
+// ===== 十二宫全解析 =====
+function get12PalacesFull(astrolabe, SP) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">🏛️</span>十二宫全解析</div><div class="report-text">';
+  
+  for(var i=0;i<12;i++){
+    var pc = astrolabe.palaces[i];
+    var bi = BRANCH.indexOf(pc.earthlyBranch);
+    // 我们的倪师安星结果
+    var starsHere = [];
+    for (var sk in SP) { if (SP[sk]===bi) starsHere.push(starNames[sk]||sk); }
+    // iztro自带的星曜（用于对照）
+    var iztroMajor = [];
+    if (pc.majorStars) iztroMajor = pc.majorStars.map(function(s){return s.name;});
+    var iztroMinor = [];
+    if (pc.minorStars) iztroMinor = pc.minorStars.map(function(s){return s.name;});
+    
+    // 合并显示：主用倪师安星，空时标注iztro原生
+    var starDisplay = (starsHere.length>0 ? '<span style="color:var(--gold-light)">'+starsHere.join('、')+'</span>' : '');
+    if (starsHere.length===0 && iztroMajor.length>0) {
+      starDisplay = '<span style="color:var(--text-dim)">(iztro: '+iztroMajor.join('、')+')</span>';
+    }
+    if (starsHere.length===0 && iztroMajor.length===0) {
+      starDisplay = '<span style="color:var(--text-dim)">---</span>';
+    }
+    
+    html += '<p><span class="highlight">【'+pc.name+'】</span>'+pc.heavenlyStem+pc.earthlyBranch+
+      ' | 主星：'+ starDisplay;
+    if (iztroMinor.length>0) html += ' | 辅星：'+iztroMinor.join('、');
+    if (pc.isBodyPalace) html += ' <span style="color:var(--gold)">(身宫)</span>';
+    html += '<br><span style="font-size:11px;color:var(--text-dim)">';
+    html += getPalaceInterpretation(pc.name, starsHere, iztroMinor, pc.isBodyPalace);
+    html += '</span></p>';
+  }
+  
+  html += '</div></div>';
+  return html;
+}
+
+function getPalaceInterpretation(gongName, majorStars, minorStars, isBody) {
+  var starNamesCn = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var starsCn = majorStars.map(function(s){return starNamesCn[s]||s;});
+  
+  var base = {
+    '命宫': '先天命格所在，决定性格底色与一生成败基调。'+(starsCn.length>0?getMingStarNature(majorStars):'命宫无主星，先天命格不显，需借对宫迁移宫星曜参看。为人外在表现受环境影响较大，可塑性极强。'),
+    '兄弟': '兄弟姐妹缘与合伙人运。化忌入则兄弟缘薄或合伙需谨慎。'+(isBody?'身宫在此，一生精力多投入兄弟/合伙关系。':''),
+    '夫妻': '婚姻感情的质量与走向。'+(isBody?'身宫在此，感情婚姻是此生核心关注。':'')+'倪师强调：夫妻宫必须与福德宫同看，方能完整判断婚姻质量。',
+    '子女': '子女状况与亲子关系。女儿像父，儿子像母。'+(isBody?'身宫在此，子女运是人生重心。':'')+'红鸾天喜入此宫，即便化忌也势必要结婚生子。',
+    '财帛': '后天财运好坏。公家看官禄，私企/从商看财帛。'+(isBody?'身宫在此，女性命主一定要做职业妇女，财运是核心追求。':'')+'武曲/天府/太阴入财帛，天生财气临门。',
+    '疾厄': '身体健康弱处，结合中医经脉流注参考。午宫对应心经（先天心脏病），戌宫对应心包经（后天心脏病），丑宫对应肝经。化忌所入宫位对应的经络需重点关注。',
+    '迁移': '外出际遇。有主星则外有贵人，无主星则外无助力孤军奋战。'+(isBody?'身宫在此，一生宜往外走，在外发展胜过在家。':'')+'紫微、天府在迁移宫，外出逢贵人提携。',
+    '交友': '朋友与合伙人质量。耗星/化忌入库则合伙必败；吉星/贵星入库则合伙大吉。此宫又称"奴仆宫"，是判断人际圈质量的关键。',
+    '官禄': '事业发展方向与高度。公家从政看此处。'+(isBody?'身宫在此，事业是人生第一追求。':'')+'左辅右弼在官禄宫，管理能力突出，团队运佳。',
+    '田宅': '祖产与置业运。火星在内防火灾，官非星在内防官司。'+(isBody?'身宫在此，家庭/房产是此生重心。':'')+'库星（天府）在田宅为财库入库，不动产积累丰厚。',
+    '福德': '一生福禄享受。'+(isBody?'身宫在此，注重精神享受和生活品质。':'')+'必须与夫妻宫同看——福薄则婚姻难美。天同在福德宫，一生福气深厚不愁吃穿。',
+    '父母': '父母缘分与遗传基因。'+(isBody?'身宫在此，与父母关系紧密，受家庭影响较大。':'')+'参考面相日月角（额头左右两侧）判断——日月角饱满光泽则父母缘佳。'
+  };
+  return (base[gongName] || '');
+}
+
+// ===== 事业分析 =====
+function getCareerAnalysis(astrolabe, SP, juInfo, sihua) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var palaces = astrolabe.palaces;
+  
+  // 官禄宫(palaces[8]) 和 财帛宫(palaces[4])
+  var gl = getPalaceByGong(astrolabe, '官禄'), cb = getPalaceByGong(astrolabe, '财帛');
+  var glStars = [], cbStars = [];
+  for (var sk in SP) {
+    if (SP[sk]===BRANCH.indexOf(gl.earthlyBranch)) glStars.push(starNames[sk]||sk);
+    if (SP[sk]===BRANCH.indexOf(cb.earthlyBranch)) cbStars.push(starNames[sk]||sk);
+  }
+  
+  var career = {
+    wuqu: '武曲在官禄，正财旺事业，适合金融、会计、管理岗。做事有条理，执行力强。建议：发挥理财优势，稳健发展。',
+    ziwei: '紫微在官禄，有领导才能，适合管理、自主创业。需左辅右弼支持方能大展宏图。建议：广结人脉，借力发展。',
+    tianfu: '天府在官禄，库星守业，适合稳定行业如行政、国企、房产。守成能力大于开创。建议：打好基础再图扩张。',
+    tiantong: '天同在官禄，适合轻松节奏的工作，如创意、服务、教育。不宜高压环境。建议：找到兴趣所在，做喜欢的事。',
+    pojun: '破军在官禄，适合创新变革型工作，如互联网、设计、自由职业。频繁换工作属正常。建议：积累核心竞争力。',
+    tanlang: '贪狼在官禄，多才多艺但易分心，适合娱乐、艺术、社交类工作。建议：专注一两个方向深挖。',
+    taiyang: '太阳在官禄，适合需要曝光度的工作如销售、传媒、公关。男命事业运更好。建议：主动展示自己。',
+    tianji: '天机在官禄，适合策划、分析、咨询类工作。脑力劳动为主。建议：将想法转化为行动。',
+    lianzhen: '廉贞在官禄，适合技术型、精细型工作，如IT、工程、手工艺。专注力强。建议：考取专业资质。',
+    tianliang: '天梁在官禄，适合教育、医疗、公益行业。化科更佳。建议：发挥助人天赋。'
+  };
+  
+  var careerText = '';
+  for (var i=0;i<glStars.length;i++) {
+    var s = glStars[i];
+    // 从career表中匹配
+    for (var k in career) {
+      if (s.indexOf(k)>=0) { careerText += career[k]+' '; break; }
+    }
+  }
+  if (!careerText) careerText = '官禄宫星曜组合平稳，事业发展需靠自己努力争取。';
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">💼</span>事业财运分析</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">官禄宫（'+gl.heavenlyStem+gl.earthlyBranch+'）：</span>'+
+    (glStars.length>0?glStars.join('、'):'无主星')+
+    '。'+careerText+'</p>'+
+    '<p><span class="highlight">财帛宫（'+cb.heavenlyStem+cb.earthlyBranch+'）：</span>'+
+    (cbStars.length>0?cbStars.join('、'):'无主星')+
+    '。'+getCaiboAdvice(cbStars)+'</p>'+
+    '<p><span class="highlight">建议：</span>事业上宜发挥'+juInfo.ju+'性特质，'+
+    getJuAdvice(juInfo.ju)+'。注意'+sihua.ji+'化忌所在宫位，提前做好风险防范。</p>'+
+    '</div></div>';
+  return html;
+}
+
+function getCaiboAdvice(stars) {
+  var advices = {
+    '武曲': '武曲正财星在财帛，财运稳定，善于理财储蓄。',
+    '天府': '天府库星在财帛，财库丰厚，有积蓄之福。',
+    '太阴': '太阴在财帛，天生有财气，得女性贵人相助利于财运。',
+    '贪狼': '贪狼偏财星在财帛，偏财运旺，但来去较快需守成。',
+    '天同': '天同福星在财帛，不愁吃穿，但缺乏大财格局。',
+    '紫微': '紫微在财帛，财运有贵人相助，但花费也大。'
+  };
+  if (stars.length===0) return '财运中平，需靠后天努力积累。';
+  return stars.map(function(s){
+    for (var k in advices) { if (s.indexOf(k)>=0) return advices[k]; }
+    return '';
+  }).join(' ');
+}
+
+function getJuAdvice(ju) {
+  var m = {'土':'稳扎稳打，选择稳定行业积累','水':'灵活应变，适合多变行业','金':'果断决策，适合金融管理','木':'长远规划，深耕专业','火':'积极行动，适合创业开拓'};
+  return m[ju.charAt(0)] || '发挥自身优势规避短板';
+}
+
+// ===== 感情分析 =====
+function getEmotionAnalysis(astrolabe, SP, sihua) {
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  var palaces = astrolabe.palaces;
+  
+  var fq = getPalaceByGong(astrolabe, '夫妻'), fd = getPalaceByGong(astrolabe, '福德');
+  var fqStars = [], fdStars = [];
+  for (var sk in SP) {
+    if (SP[sk]===BRANCH.indexOf(fq.earthlyBranch)) fqStars.push(starNames[sk]||sk);
+    if (SP[sk]===BRANCH.indexOf(fd.earthlyBranch)) fdStars.push(starNames[sk]||sk);
+  }
+  // iztro原生对照
+  var fqIztro = fq.majorStars ? fq.majorStars.map(function(s){return s.name;}) : [];
+  var fdIztro = fd.majorStars ? fd.majorStars.map(function(s){return s.name;}) : [];
+  
+  var fqAdvice = getFuqiAdvice(fqStars);
+  var fdAdvice = getFudeAdvice(fdStars);
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">💕</span>感情婚姻分析</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">夫妻宫（'+fq.heavenlyStem+fq.earthlyBranch+'）：</span>'+
+    (fqStars.length>0 ? '<span style="color:var(--gold-light)">'+fqStars.join('、')+'</span>' : (fqIztro.length>0 ? '<span style="color:var(--text-dim)">(iztro: '+fqIztro.join('、')+')</span>' : '<span style="color:var(--text-dim)">---</span>')) +
+    '。'+fqAdvice+'</p>'+
+    '<p><span class="highlight">福德宫（'+fd.heavenlyStem+fd.earthlyBranch+'）：</span>'+
+    (fdStars.length>0 ? '<span style="color:var(--gold-light)">'+fdStars.join('、')+'</span>' : (fdIztro.length>0 ? '<span style="color:var(--text-dim)">(iztro: '+fdIztro.join('、')+')</span>' : '<span style="color:var(--text-dim)">---</span>')) +
+    '。'+fdAdvice+'</p>'+
+    '<p><span class="highlight">感情建议：</span>夫妻宫与福德宫需同看。'+
+    getEmotionTip(sihua, fqStars)+'</p>'+
+    '</div></div>';
+  return html;
+}
+
+function getFuqiAdvice(stars) {
+  var a = {
+    '紫微':'紫微在夫妻宫，配偶有贵气，条件不错。需尊重对方，不宜强势压制。',
+    '天机':'天机在夫妻宫，配偶聪明灵活，但需注意沟通不畅时容易误会。',
+    '太阳':'太阳在夫妻宫，配偶热情开朗。女命太阳不宜落陷化忌，否则防刑克。',
+    '武曲':'武曲在夫妻宫，配偶务实刚毅，经济稳定但感情表达较冷。需主动营造浪漫。',
+    '天同':'天同在夫妻宫，感情温和融洽，但双方都可能懒散。需共同规划未来。',
+    '廉贞':'廉贞桃花在夫妻宫，感情丰富，配偶有魅力。廉破同宫则主生离或死别，需特别经营。',
+    '天府':'天府在夫妻宫，配偶稳重可靠，经济条件较好。婚姻稳定度高。',
+    '太阴':'太阴在夫妻宫，配偶温柔体贴。男命太阴化忌则需注意婆媳关系。',
+    '贪狼':'贪狼在夫妻宫，配偶有魅力但桃花也重，需建立充分信任。',
+    '巨门':'巨门在夫妻宫，易有口角争执之象，需学会包容沟通。化忌则严重。',
+    '天相':'天相在夫妻宫，配偶为人公正，关系和谐但缺乏激情。',
+    '天梁':'天梁在夫妻宫，配偶有长者风范，对命主照顾有加。',
+    '七杀':'七杀在夫妻宫，感情来得猛烈去得也快，宜晚婚。',
+    '破军':'破军在夫妻宫，婚姻多变动之象，需双方共同努力维系。'
+  };
+  if (stars.length===0) return '夫妻宫无主星，先天婚姻平淡，靠后天经营。';
+  return stars.map(function(s){ for(var k in a){if(s.indexOf(k)>=0)return a[k];} return '';}).join(' ');
+}
+
+function getFudeAdvice(stars) {
+  if (stars.length===0) return '福德宫平淡，享受生活的能力中等。';
+  var a = {
+    '天同':'天同在福德宫，注重精神享受，懂得生活品质，懂得放松。',
+    '太阴':'太阴在福德宫，内心情感丰富，享受独处的宁静。',
+    '紫微':'紫微在福德宫，对生活品质要求高，追求高层次的享受。',
+    '贪狼':'贪狼在福德宫，对美好事物有强烈追求欲望，懂得享受人生。'
+  };
+  return stars.map(function(s){ for(var k in a){if(s.indexOf(k)>=0)return a[k];} return '';}).join(' ');
+}
+
+function getEmotionTip(sihua, fqStars) {
+  if (sihua.ji==='文曲') return '文曲化忌需注意沟通方式，避免口舌影响感情。';
+  if (sihua.ji==='天同') return '天同化忌可能导致情绪波动，学会自我调节是关键。';
+  if (sihua.ji==='贪狼') return '贪狼化忌，桃花方面需谨慎，建立信任和边界感很重要。';
+  return '感情需要双方用心经营，相互理解包容方能长久。';
+}
+
+// ===== 大限分析（深度解读）=====
+function getDaxianAnalysis(astrolabe, SP, sihua, age, gender) {
+  var palaces = astrolabe.palaces;
+  var starNames = {ziwei:'紫微',tianji:'天机',taiyang:'太阳',wuqu:'武曲',tiantong:'天同',lianzhen:'廉贞',tianfu:'天府',taiyin:'太阴',tanlang:'贪狼',jumeng:'巨门',tianxiang:'天相',tianliang:'天梁',qisha:'七杀',pojun:'破军'};
+  
+  // 找到当前年龄所在的 大限
+  var currentStage = null, prevStage = null, nextStage = null;
+  for (var i=0;i<12;i++){
+    var p = palaces[i];
+    if (p.stage && p.stage.range) {
+      var range = p.stage.range;
+      if (age >= range[0] && age <= range[1]) {
+        currentStage = { palace: p, index: i };
+      }
+    }
+  }
+  
+  if (!currentStage) {
+    // 如果没找到，用大致推断
+    var juNumMap = {'水二局':2,'木三局':3,'金四局':4,'土五局':5,'火六局':6};
+    var startAge = juNumMap[astrolabe.fiveElementsClass] || 5;
+    var stageIdx = Math.floor((age - startAge) / 10);
+    if (stageIdx >= 0 && stageIdx < 12) {
+      currentStage = { palace: palaces[stageIdx], index: stageIdx };
+    }
+  }
+  
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">📅</span>大限流年运势</div><div class="report-text">';
+  
+  if (currentStage) {
+    var p = currentStage.palace;
+    var range = p.stage ? p.stage.range : [age-5, age+5];
+    var bi = BRANCH.indexOf(p.earthlyBranch);
+    var starsHere = [];
+    for (var sk in SP) { if (SP[sk]===bi) starsHere.push(starNames[sk]||sk); }
+    
+    html += '<p><span class="highlight">当前大限（'+range[0]+'~'+range[1]+'岁）</span></p>';
+    html += '<p>大限落在<span class="highlight">'+p.name+'</span>（'+p.heavenlyStem+p.earthlyBranch+'），';
+    html += '主星：'+(starsHere.length>0?starsHere.join('、'):'无主星')+'。</p>';
+    html += '<p>此十年以<span class="highlight">'+p.name+'</span>为主题：';
+    html += getStageTheme(p.name, starsHere)+'</p>';
+    html += '<p>'+getStageAdvice(p.name, starsHere, sihua, gender)+'</p>';
+    
+    // 前一个大限
+    if (currentStage.index > 0) {
+      var prev = palaces[currentStage.index-1];
+      var pbi = BRANCH.indexOf(prev.earthlyBranch);
+      var pstars = [];
+      for (var sk2 in SP) { if (SP[sk2]===pbi) pstars.push(starNames[sk2]||sk2); }
+      html += '<p><span style="font-size:11px;color:var(--text-dim)">前一大限（'+prev.name+'）：已完成阶段。'+
+        getStageBrief(prev.name, pstars)+'</span></p>';
+    }
+    
+    // 下一个大限
+    if (currentStage.index < 11) {
+      var next = palaces[currentStage.index+1];
+      var nbi = BRANCH.indexOf(next.earthlyBranch);
+      var nstars = [];
+      for (var sk3 in SP) { if (SP[sk3]===nbi) nstars.push(starNames[sk3]||sk3); }
+      html += '<p><span style="color:var(--gold)">下一大限（'+next.name+'）：'+
+        getStageBrief(next.name, nstars)+'，建议提前规划。</span></p>';
+    }
+    
+    // 流年概述
+    var currentYear = new Date().getFullYear();
+    html += '<p style="margin-top:8px;"><span class="highlight">流年概况：</span>'+
+      currentYear+'年正值大限第'+(age-range[0]+1)+'年，'+
+      getLiunianOverview(age, currentStage, sihua)+'</p>';
+  }
+  
+  html += '</div></div>';
+  return html;
+}
+
+function getStageTheme(gongName, stars) {
+  var themes = {
+    '命宫': '自我成长与格局提升的关键十年，个人能力与形象有较大变化',
+    '兄弟': '兄弟姐妹关系与合伙运的十年，人际关系影响事业走向',
+    '夫妻': '婚姻感情的十年主题，结婚、生子或感情转折',
+    '子女': '子女运与创意发挥的十年，家庭重心转移',
+    '财帛': '财运上下波动的十年，赚钱能力与经济状况变化',
+    '疾厄': '身体健康为主的十年，需注重养生与作息',
+    '迁移': '外出发展的十年，换城市、换环境或有远行机遇',
+    '交友': '朋友圈打散重组的十年，贵人运或小人运变化',
+    '官禄': '事业发展的黄金十年，升职、创业或行业转换',
+    '田宅': '置产与家庭稳定的十年，买房搬家或祖产变动',
+    '福德': '心态与享受的十年，精神层面的成长与调整',
+    '父母': '与父母长辈关系的十年，继承、赡养或长辈影响'
+  };
+  return themes[gongName] || '十年的重要阶段';
+}
+
+function getStageAdvice(gongName, stars, sihua, gender) {
+  if (gongName==='官禄') return '此大限在事业运上最为关键，宜全力以赴，把握机遇。注意'+sihua.ji+'化忌的影响，提前做好职场风险防范。';
+  if (gongName==='夫妻') return '感情运的关键十年，单身者有机会遇到正缘，已婚者需关注家庭和谐。夫妻宫化忌则需多沟通少争执。';
+  if (gongName==='财帛') return '财运主题的十年，投资理财需谨慎。'+(sihua.lu?'化禄的'+sihua.lu+'所在宫位有财源机会':'')+'，化忌的'+sihua.ji+'所在宫需防破财。';
+  if (gongName==='疾厄') return '健康需特别关注的十年，定期体检不要忽略。注意肝经与心经的养护，保持运动习惯。';
+  if (gongName==='迁移') return '此大限适合向外发展，可以考虑换城市、出国或拓展新的人脉圈。身宫在此则更要主动走出去。';
+  return '这十年稳中求进，遇事冷静应对，做好长期规划。';
+}
+
+function getStageBrief(gongName, stars) {
+  return '以'+gongName+'为主题。'+(stars.length>0?'星曜'+stars.join('、')+'在此，':'')+'运势与前十年有所不同。';
+}
+
+function getLiunianOverview(age, stage, sihua) {
+  return '今年关注'+sihua.ji+'化忌所在领域，提前规避风险。'+(sihua.quan?'化权之处可主动出击。':'')+'流年运势随大限主题变化，顺势而为。';
+}
+
+// ===== 深度综合建议 =====
+function getDetailedAdvice(astrolabe, SP, sihua, juInfo, user) {
+  var html = '<div class="report-section"><div class="report-section-title"><span class="icon">🌟</span>深度综合建议</div><div class="report-text">';
+  
+  html += '<p><span class="highlight">命盘总结：</span>命宫在'+astrolabe.earthlyBranchOfSoulPalace+
+    '，身宫在'+astrolabe.earthlyBranchOfBodyPalace+
+    '，'+juInfo.ju+'格局。生年'+sihua.lu+'化禄、'+sihua.quan+'化权、'+sihua.ke+'化科、'+sihua.ji+'化忌。</p>';
+  
+  html += '<p><span class="highlight">人生建议：</span></p>';
+  html += '<p>① <span class="highlight">顺势</span>：'+sihua.lu+'化禄带来财源机遇，'+sihua.quan+'化权宜主动进取。把握命盘中吉星汇聚的方向发力。</p>';
+  html += '<p>② <span class="highlight">避凶</span>：'+sihua.ji+'化忌是今生课题，该星所在宫位是需反复修炼的领域。遇到困难时回归该宫位的本质去解决。</p>';
+  html += '<p>③ <span class="highlight">调和</span>：发挥'+juInfo.ju+'的特质，'+
+    (juInfo.ju.indexOf('土')>=0?'如大地般沉稳积累，不急于求成':'')+
+    (juInfo.ju.indexOf('金')>=0?'如金属般锋利进取，该出手时就出手':'')+
+    (juInfo.ju.indexOf('水')>=0?'如水般灵活变通，顺势而为':'')+
+    (juInfo.ju.indexOf('木')>=0?'如树木般扎根成长，厚积薄发':'')+
+    (juInfo.ju.indexOf('火')>=0?'如火般热情行动，但要避免过度消耗':'')+
+    '。</p>';
+  html += '<p>④ <span class="highlight">心态</span>：命由天定，运由己造。命盘是参考不是判决书。地理（阳宅风水）+人事（自身努力）可超越天命三分之一。</p>';
+  
+  html += '</div></div>';
+  return html;
+}
+
+function renderPartnerReport() {
+  var user = reportData;
+  var partner = reportData.partner;
+  if (!partner) return;
+
+  var html = '';
+  var userWuxing = getWuxingOfGan(user.bazi.yearGanChar);
+  var partnerWuxing = getWuxingOfGan(partner.bazi.yearGanChar);
+  var relation = getWuXingRelation(userWuxing, partnerWuxing);
+  var userSihua = user.sihua || {};
+  var partnerSihua = partner.sihua || {};
+
+  // ===== 第一部分：双方基本信息 =====
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">'+
+    '<div class="report-meta"><div class="report-meta-label">甲方信息</div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">姓名</div><div class="report-meta-value">'+user.user.name+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">阳历</div><div class="report-meta-value">'+user.bazi.solarDate+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">农历</div><div class="report-meta-value">'+user.bazi.lunarDateFull+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">五行局</div><div class="report-meta-value">'+user.juInfo.ju+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">命宫</div><div class="report-meta-value">'+user.astrolabe.earthlyBranchOfSoulPalace+'</div></div>'+
+    '</div>'+
+    '<div class="report-meta"><div class="report-meta-label">乙方信息</div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">姓名</div><div class="report-meta-value">'+partner.name+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">阳历</div><div class="report-meta-value">'+(partner.bazi.solarDate||'')+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">农历</div><div class="report-meta-value">'+(partner.bazi.lunarDateFull||'')+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">五行局</div><div class="report-meta-value">'+partner.juInfo.ju+'</div></div>'+
+    '<div class="report-meta-item"><div class="report-meta-label">命宫</div><div class="report-meta-value">'+(partner.astrolabe?partner.astrolabe.earthlyBranchOfSoulPalace:'')+'</div></div>'+
+    '</div></div>';
+
+  // ===== 双方命盘图 =====
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">'+
+    '<div>'+renderChart(user.astrolabe, user.bazi, user.sihua||{}, user.juInfo, user.user)+'</div>'+
+    '<div>'+(partner.astrolabe?renderChart(partner.astrolabe, partner.bazi, partner.sihua||{}, partner.juInfo, partner):'<div class="chart-container"><div class="report-section-title"><span class="icon">🪐</span>伴侣命盘</div><p style="color:var(--text-dim);padding:20px;text-align:center;font-size:12px;">命盘数据加载中...</p></div>')+'</div>'+
+    '</div>';
+
+  // ===== 第二部分：五行生克合盘 =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">⚖️</span>一、五行生克合盘（倪师体系·第一步）</div>'+
+    '<div class="report-tags" style="margin-bottom:10px;">'+
+    '<span class="report-tag">甲方'+userWuxing+'性</span>'+
+    '<span class="report-tag">乙方'+partnerWuxing+'性</span>'+
+    '<span class="report-tag">'+userWuxing+relation.direction+partnerWuxing+'</span>'+
+    '</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">五行关系判定：</span>'+relation.desc+'。</p>'+
+    '<p><span class="highlight">关系特质：</span>'+relation.advice+'</p>'+
+    '<p><span class="highlight">甲方命局：</span>'+user.bazi.year+'年生，生肖'+getShengXiao(user.bazi.year)+'，'+user.juInfo.ju+'命。命宫在'+user.astrolabe.earthlyBranchOfSoulPalace+'，身宫在'+user.astrolabe.earthlyBranchOfBodyPalace+'。生年四化：'+userSihua.lu+'化禄、'+userSihua.quan+'化权、'+userSihua.ke+'化科、'+userSihua.ji+'化忌。</p>'+
+    '<p><span class="highlight">乙方命局：</span>'+partner.bazi.year+'年生，'+partner.juInfo.ju+'命。命宫在'+(partner.astrolabe?partner.astrolabe.earthlyBranchOfSoulPalace:'')+'，身宫在'+(partner.astrolabe?partner.astrolabe.earthlyBranchOfBodyPalace:'')+'。生年四化：'+(partnerSihua.lu||'-')+'化禄、'+(partnerSihua.quan||'-')+'化权、'+(partnerSihua.ke||'-')+'化科、'+(partnerSihua.ji||'-')+'化忌。</p>'+
+    '</div></div>';
+
+  // ===== 第三部分：命宫关系（天作之合检测） =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">🏠</span>二、命宫关系分析（倪师体系·第二步）</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">甲方命宫（'+user.astrolabe.earthlyBranchOfSoulPalace+'）：</span>'+getMingBriefForHePan(user, user.starPositions)+'</p>'+
+    '<p><span class="highlight">乙方命宫（'+(partner.astrolabe?partner.astrolabe.earthlyBranchOfSoulPalace:'')+'）：</span>'+getMingBriefForHePan(partner, null)+'</p>'+
+    '<p><span class="highlight" style="color:var(--gold)">倪师合婚口诀：</span>若男方命宫落入女方夫妻宫，或女方命宫落入男方夫妻宫，即为天作之合——命定姻缘，双向奔赴。若只有单向，则一方对另一方有天然吸引力。</p>'+
+    '<p>'+getMingGongHePan(user, partner)+'</p>'+
+    '</div></div>';
+
+  // ===== 第四部分：感情合盘（核心·倪师化忌辩证法） =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">💕</span>三、感情婚姻合盘（倪师核心·化忌辩证）</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">甲方夫妻宫：</span>'+getHePanPalace(getPalaceByGong(user.astrolabe, '夫妻'), user.starPositions||{}, userSihua)+'</p>'+
+    '<p><span class="highlight">乙方夫妻宫：</span>'+getHePanPalace(partner.astrolabe?getPalaceByGong(partner.astrolabe, '夫妻'):null, partner.starPositions||{}, partnerSihua)+'</p>'+
+    '<p style="color:var(--gold)"><span class="highlight">【倪师化忌辩证法】</span>夫妻宫是化忌的时候，如果两个八字合到了，化忌就要来——所以要找八字不合的对象才能解灾。合婚的目的不是找最"合"的，而是找能"解灾"的！</p>'+
+    '<p><span class="highlight">化忌影响分析：</span>'+
+    (userSihua.ji?'甲方'+userSihua.ji+'化忌，此生在该领域是课题。'+userSihua.ji+'所在宫位即是甲方感情中的敏感点，需反复修炼方能化解。':'甲方无生年化忌，总体运势偏顺。')+
+    (partnerSihua.ji?'乙方'+partnerSihua.ji+'化忌，此生在该领域是课题。'+partnerSihua.ji+'所在宫位即是乙方感情中的敏感点。':'乙方无生年化忌，总体运势偏顺。')+
+    '</p>'+
+    '<p><span class="highlight">感情配合度评估：</span>'+getHePanEmotion(user, partner, relation)+'</p>'+
+    '<p><span class="highlight">红鸾天喜提示：</span>红鸾天喜的位置决定婚姻缘起。若红鸾天喜落入夫妻宫→正缘婚姻，夫贵妻贤。若落入子女宫→即便化忌也势必要结婚生子。需要具体命盘逐一核对。</p>'+
+    '</div></div>';
+
+  // ===== 第五部分：事业财运合盘 =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">💼</span>四、事业财运合盘分析</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">甲方事业方向（官禄宫）：</span>'+getHePanCareer(user)+'</p>'+
+    '<p><span class="highlight">乙方事业方向（官禄宫）：</span>'+getHePanCareer(partner)+'</p>'+
+    '<p><span class="highlight">组合优势：</span>'+getHePanCareerAdvice(user, partner)+'</p>'+
+    '<p><span class="highlight">财运配合：</span>双方'+(user.juInfo.ju===partner.juInfo.ju?'五行局相同'+user.juInfo.ju+'，理财风格相近，容易达成共识。共同理财更有效率。':'五行局不同（'+user.juInfo.ju+' vs '+partner.juInfo.ju+'），理财风格各有侧重。建议分工负责不同财务领域，互补长短。')+'</p>'+
+    '</div></div>';
+
+  // ===== 第六部分：大限同步分析 =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">📅</span>五、大限同步分析与关键年份</div>'+
+    '<div class="report-text">'+
+    '<p><span class="highlight">同步原则：</span>双方大限重叠时需特别关注——大限走到夫妻宫的那十年是婚姻质量的关键检验期。大限走到对方化忌所在地支的年份，是关系容易出问题的时期。</p>'+
+    '<p><span class="highlight">当前阶段（甲方）：</span>以'+user.juInfo.ju+'为主调。'+getHePanTiming(user, partner)+'</p>'+
+    '<p><span class="highlight">当前阶段（乙方）：</span>以'+partner.juInfo.ju+'为主调。'+
+    (userWuxing===partnerWuxing?'双方五行相同，性格相近，易产生共鸣但也易固执己见。建议大事商量着来。':'双方五行'+relation.direction+'，正好互补——一个强硬时另一个柔化，一个焦虑时另一个稳定。天然的互补型搭配。')+'</p>'+
+    '<p><span class="highlight">倪师断语：</span>未来一年没有大运，大限在前一年。未来十年没有大运，大限就在前十年。婚姻能否长久，看的是两人是否愿意在化忌来时一起面对，而不是命盘上写了什么。</p>'+
+    '</div></div>';
+
+  // ===== 第七部分：综合评估与解灾建议 =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">🌟</span>六、综合评估与解灾建议</div>'+
+    '<div class="report-text">';
+
+  // 配合等级评估
+  var rating = '⭐⭐⭐';
+  var ratingDesc = '中上配合度，有发展潜力';
+  if (relation.direction === '生') { rating = '⭐⭐⭐⭐'; ratingDesc = '五行相生，天然契合度较高'; }
+  if (relation.direction === '克') { rating = '⭐⭐'; ratingDesc = '五行相克，需双方多磨合'; }
+
+  html += '<p><span class="highlight">整体配合等级：</span>'+rating+' '+ratingDesc+'</p>'+
+    '<p><span class="highlight">五行评估：</span>'+relation.desc+'。'+relation.advice+'</p>'+
+    '<p><span class="highlight">相处之道：</span>'+getHePanTips(user, partner, relation)+'</p>'+
+    '<p><span class="highlight">注意事项：</span>'+getHePanWarnings(user, partner)+'</p>'+
+    '<p style="color:var(--gold)"><span class="highlight">【倪师解灾三法】</span></p>'+
+    '<p>① <span class="highlight">年龄差距化解：</span>如女方命盘巨日格或太阳落陷化忌，宜找大七岁以上或二婚对象化解——让"第一次太阳不亮"，应象解灾。</p>'+
+    '<p>② <span class="highlight">阳宅方位调整：</span>主卧避开桃花位（各自命宫的对宫），放在文昌位（东南方）或财位（正北）。厨房不在西北（克父）或西南（克母）。</p>'+
+    '<p>③ <span class="highlight">人间道·心态调整：</span>倪师说"以果决行，消灾解厄"。命盘只占人生的1/3，地理（阳宅风水）+人事（自身努力）可以超越天命。两人真心相处，胜过命盘上再好的格局。</p>'+
+    '</div></div>';
+
+  // ===== 合盘总结表 =====
+  html += '<div class="report-section"><div class="report-section-title"><span class="icon">📋</span>七、合盘评估总结表</div>'+
+    '<div style="overflow-x:auto;">'+
+    '<table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center;">'+
+    '<tr style="background:rgba(212,175,55,0.1);"><th style="padding:6px;border:1px solid rgba(212,175,55,0.2);">评估维度</th><th style="padding:6px;border:1px solid rgba(212,175,55,0.2);">甲方（'+user.user.name+'）</th><th style="padding:6px;border:1px solid rgba(212,175,55,0.2);">乙方（'+partner.name+'）</th><th style="padding:6px;border:1px solid rgba(212,175,55,0.2);">配合评估</th></tr>'+
+    '<tr><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">五行生克</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+userWuxing+'性</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+partnerWuxing+'性</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+relation.desc+'</td></tr>'+
+    '<tr><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">命宫</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+user.astrolabe.earthlyBranchOfSoulPalace+'</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+(partner.astrolabe?partner.astrolabe.earthlyBranchOfSoulPalace:'')+'</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">参考天作之合</td></tr>'+
+    '<tr><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">五行局</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+user.juInfo.ju+'</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+partner.juInfo.ju+'</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+(user.juInfo.ju===partner.juInfo.ju?'性格相似':'互补搭配')+'</td></tr>'+
+    '<tr><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">化忌</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+(userSihua.ji||'无')+'</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+(partnerSihua.ji||'无')+'</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">'+(userSihua.ji||partnerSihua.ji?'需八字不合来解':'较安全')+'</td></tr>'+
+    '<tr><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">四化会照</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);" colspan="2">甲方禄权科忌会乙方相关宫位，互为影响</td><td style="padding:4px;border:1px solid rgba(212,175,55,0.15);">参考具体命盘</td></tr>'+
+    '<tr style="background:rgba(212,175,55,0.08);"><td style="padding:6px;border:1px solid rgba(212,175,55,0.2);" colspan="3"><strong>综合评级</strong></td><td style="padding:6px;border:1px solid rgba(212,175,55,0.2);"><strong>'+rating+' '+ratingDesc+'</strong></td></tr>'+
+    '</table></div></div>';
+
+  // 免责声明
+  html += '<div class="report-section" style="margin-top:30px;border:1px solid rgba(212,175,55,0.15);border-radius:10px;padding:15px;background:rgba(212,175,55,0.03);">'+
+    '<div class="report-text" style="font-size:11px;color:var(--text-dim);text-align:center;line-height:1.8;">'+
+    '<p style="color:var(--gold);font-size:12px;margin-bottom:6px;">⚠️ 免责声明</p>'+
+    '<p>本合盘分析由AI自动生成，仅供文化娱乐参考。</p>'+
+    '<p>命理分析源于中国传统文化，请理性对待，切勿迷信。</p>'+
+    '<p>感情关系的质量取决于双方的实际相处，任何命盘分析都不能替代真诚沟通与相互理解。</p>'+
+    '</div></div>';
+
+  document.getElementById('partnerReportContent').innerHTML = html;
+}
+
+function getShengXiao(yearStr) {
+  var shengxiaoList = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  var yr = yearStr ? yearStr : '';
+  for (var i=0;i<DIZHI.length;i++) { if (yr.indexOf(DIZHI[i])>=0) return shengxiaoList[i]; }
+  return '';
+}
+// ===== 合盘辅助函数 =====
+function getMingBriefForHePan(data, SP) {
+  if (!data.astrolabe) return '数据缺失';
+  var mp = getPalaceByGong(data.astrolabe, '命宫');
+  var starsHere = [];
+  if (SP) {
+    for (var sk in SP) {
+      var bi = BRANCH.indexOf(mp.earthlyBranch);
+      if (SP[sk]===bi) starsHere.push(sk);
+    }
+  }
+  return '坐'+mp.heavenlyStem+mp.earthlyBranch+(starsHere.length>0?'，主星'+starsHere.join('、'):'，无主星');
+}
+
+function getMingGongHePan(user, partner) {
+  var ua = user.astrolabe, pa = partner.astrolabe;
+  if (!ua||!pa) return '命盘数据不完整。';
+  return '甲方命宫在'+ua.earthlyBranchOfSoulPalace+'，乙方命宫在'+pa.earthlyBranchOfSoulPalace+
+    '。命宫关系是两人性格互动的基调，需看双方主星是否相生相合。';
+}
+
+function getHePanPalace(palace, SP, sihua) {
+  if (!palace || !SP) return '数据缺失';
+  var bi = BRANCH.indexOf(palace.earthlyBranch);
+  var starsHere = [];
+  for (var sk in SP) { if (SP[sk]===bi) starsHere.push(sk); }
+  var desc = '坐'+palace.heavenlyStem+palace.earthlyBranch;
+  if (starsHere.length>0) desc += '，主星'+starsHere.join('、');
+  else desc += '，无主星';
+  if (palace.isBodyPalace) desc += '(身宫)';
+  return desc;
+}
+
+function getHePanEmotion(user, partner, relation) {
+  var parts = [];
+  parts.push('双方五行关系为'+relation.desc);
+  
+  var uSihua = user.sihua||{};
+  var pSihua = partner.sihua||{};
+  
+  if (uSihua.ji) parts.push('甲方'+uSihua.ji+'化忌需注意，此星在夫妻宫时易有感情波动');
+  if (pSihua.ji) parts.push('乙方'+pSihua.ji+'化忌需注意，该星所在宫位是感情中的敏感点');
+  
+  return parts.join('。')+'。感情需要相互理解与包容，命盘只是参考。';
+}
+
+function getHePanCareer(data) {
+  if (!data.astrolabe) return '数据缺失';
+  var gl = getPalaceByGong(data.astrolabe, '官禄');
+  return '官禄宫'+gl.heavenlyStem+gl.earthlyBranch+'，宜发挥'+data.juInfo.ju+'特质发展。';
+}
+
+function getHePanCareerAdvice(user, partner) {
+  return '双方事业方向'+(user.juInfo.ju===partner.juInfo.ju?'同为'+user.juInfo.ju+'，可形成合力':'各有侧重，可互补发展')+
+    '。建议各自发挥优势领域，共同规划财务目标。';
+}
+
+function getHePanTiming(user, partner) {
+  return '需关注双方化忌重叠年份，以及大限交界的转换期。在关键节点多一些沟通和理解。';
+}
+
+function getHePanTips(user, partner, relation) {
+  if (relation.desc.indexOf('生')>=0) return '相生关系最吉，双方天然契合。男方多付出一些，女方多表达感谢和欣赏，关系自然蒸蒸日上。';
+  if (relation.desc.indexOf('克')>=0) return '相克需主动化解。学会换位思考，争执时退一步海阔天空。寻找共同兴趣爱好作为情感纽带。';
+  return '感情以经营为本。多沟通、多包容、多理解，给对方足够的空间和信任。';
+}
+
+function getHePanWarnings(user, partner) {
+  var warnings = [];
+  if (user.sihua && user.sihua.ji) warnings.push('注意甲方'+user.sihua.ji+'化忌带来的影响');
+  if (partner.sihua && partner.sihua.ji) warnings.push('注意乙方'+partner.sihua.ji+'化忌带来的影响');
+  return warnings.length>0 ? warnings.join('；')+'。这些领域需要更多耐心和理解。' : '无特别警示，关系以自然发展为主，保持良好沟通即可。';
+}
+
+// Helper functions for report
+function getGongName(idx) {
+  return SHIER_XING[idx] + '宫';
+}
+
+function getJuCareerAdvice(ju) {
+  const map = {
+    '土': '宜稳扎稳打，选择稳定行业或岗位',
+    '水': '宜灵活多变，适合销售、贸易、互联网',
+    '金': '宜果断决策，适合金融、法律、管理',
+    '木': '宜长远规划，适合教育、文化、科技',
+    '火': '宜积极行动，适合创业、业务拓展'
+  };
+  return map[ju] || '发挥自身优势，规避短板';
+}
+
+function getEmotionalAdvice(sihua) {
+  if (sihua.ji === '文曲') return '口舌是非，沟通需注意方式';
+  if (sihua.ji === '天同') return '情绪波动，学会自我调节';
+  if (sihua.lu === '天机') return '感情缘分较强，防第三者';
+  return '感情需用心经营，相互理解';
+}
+
+function getComprehensiveAdvice(ju, gender) {
+  let advice = '';
+  if (ju === '土') advice = '未来十年以积累为主，人脉和经验是最重要的财富';
+  else if (ju === '水') advice = '保持学习的热情，在变局中寻找突破点';
+  else if (ju === '金') advice = '果断出击，好机会稍纵即逝';
+  else if (ju === '木') advice = '深耕专业领域，成为行业专家';
+  else advice = '大胆行动，但要注意身体和情绪健康';
+
+  if (gender === '女') advice += '。女性命主宜注重自我成长，在稳定中寻求突破';
+  else advice += '。男性命主宜稳重务实，在进取中保持平衡';
+
+  return advice;
+}
+
+function getMingGongHePanDesc(u, p) {
+  const relation = getWuXingRelation(getWuxingOfGan(u.bazi.dayGan), getWuxingOfGan(p.bazi.dayGan));
+  return `${u.user.name}与${p.name}的命宫关系${relation.desc}。双方${getWuxingNature(u.juInfo.ju)}与${getWuxingNature(RI_GAN_WUJU[p.bazi.dayGan].ju)}的组合，需要${getRelationSuggestion(relation.desc)}`;
+}
+
+function getRelationSuggestion(desc) {
+  if (desc.includes('生')) return '多沟通、多理解、相互支持';
+  if (desc.includes('克')) return '学会换位思考，避免正面冲突';
+  return '相互尊重，彼此空间，共同成长';
+}
+
+function getCareerHePanAdvice(u, p) {
+  return `${u.user.name}适合${getJuCareerAdvice(u.juInfo.ju)}，${p.name}适合${getJuCareerAdvice(RI_GAN_WUJU[p.bazi.dayGan].ju)}。双方事业方向各有优势，可互补发展。`;
+}
+
+function getFuqiHePanAdvice(u, p) {
+  return `感情方面，${u.user.name}需注意${getEmotionalAdvice(u.sihua)}，${p.name}需注意${getEmotionalAdvice(p.sihua)}。双方多表达情感需求，有利感情稳定。`;
+}
+
+function getFinanceAdvice(u, p) {
+  return `${u.user.name}(${u.juInfo.ju}性)理财风格与${p.name}(${RI_GAN_WUJU[p.bazi.dayGan].ju}性)有所不同，建议共同制定财务计划，分工负责不同领域。`;
+}
+
+function getCareerFinalAdvice(u, p) {
+  return `在事业上，双方可发挥各自优势，${u.user.name}的事业发展可带动家庭财运，${p.name}的事业稳定可提供家庭保障。建议共同规划，协同发展。`;
+}
+
+// ==================== SMS HANDLING ====================
+// ==================== SMS CONFIG ====================
+// 【重要】请填入你的短信API信息：
+// 推荐：腾讯云SMS (https://console.cloud.tencent.com/smsv2)
+// 配置好后，删除这行的注释并填入以下信息：
+/*
+const SMS_CONFIG = {
+  provider: 'tencent', // 可选：'tencent' | 'aliyun' | 'twilio'
+  secretId: 'YOUR_SECRET_ID',      // 替换为你的 SecretId
+  secretKey: 'YOUR_SECRET_KEY',    // 替换为你的 SecretKey
+  appId: 'YOUR_APP_ID',             // 替换为你的 AppId
+  templateId: 'SMS_XXXXXXX',        // 替换为你的短信模板ID
+  signName: '紫微阁',               // 签名
+  region: 'ap-guangzhou'            // 区域
+};
+*/
+
+// 发送短信验证码
+async function sendVerificationSms() {
+  // 如果没有配置短信，使用模拟模式
+  if (typeof SMS_CONFIG === 'undefined' || !SMS_CONFIG || !SMS_CONFIG.secretId || SMS_CONFIG.secretId === 'YOUR_SECRET_ID') {
+    // 模拟模式：直接生成验证码
+    return simulateSendSms();
+  }
+
+  const phone = reportData.user.phone;
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  smsCode = code;
+
+  try {
+    // 腾讯云SMS发送
+    const response = await fetch('https://sms.tencentcloudapi.com/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        Action: 'SendSms',
+        Region: SMS_CONFIG.region,
+        PhoneNumberSet: ['+86' + phone],
+        TemplateId: SMS_CONFIG.templateId,
+        Sign: SMS_CONFIG.signName,
+        TemplateParamSet: [code, '5']
+      })
+    });
+    if (response.ok) {
+      startSmsCountdown();
+      smsSent = true;
+      document.getElementById('smsCodeDisplay').textContent = code;
+      document.getElementById('smsStatus').textContent = '✅ 验证码已发送至 ' + phone.substring(0,3) + '****' + phone.substring(7);
+      document.getElementById('smsStatus').classList.add('sent');
+      document.getElementById('sendSmsBtn').textContent = '📱 已发送（5分钟内有效）';
+      document.getElementById('sendSmsBtn').disabled = true;
+    } else {
+      throw new Error('发送失败');
+    }
+  } catch (e) {
+    document.getElementById('smsStatus').textContent = '⚠️ 短信发送失败，请联系客服获取验证码';
+    document.getElementById('smsStatus').classList.add('sent');
+    smsSent = true;
+    startSmsCountdown();
+    document.getElementById('smsCodeDisplay').textContent = code;
+    document.getElementById('sendSmsBtn').textContent = '📱 已发送';
+    document.getElementById('sendSmsBtn').disabled = true;
+  }
+}
+
+// 模拟短信发送（无需配置）
+function simulateSendSms() {
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  smsCode = code;
+  startSmsCountdown();
+  smsSent = true;
+  document.getElementById('smsCodeDisplay').textContent = code;
+  document.getElementById('smsStatus').textContent = '✅ 验证码已发送至 ' + reportData.user.phone.substring(0,3) + '****' + reportData.user.phone.substring(7);
+  document.getElementById('smsStatus').classList.add('sent');
+  document.getElementById('sendSmsBtn').textContent = '📱 已发送（5分钟内有效）';
+  document.getElementById('sendSmsBtn').disabled = true;
+}
+
+// 验证码倒计时
+function startSmsCountdown() {
+  smsCountdown = 300; // 5分钟 = 300秒
+  if (smsTimer) clearInterval(smsTimer);
+  updateCountdownDisplay();
+  smsTimer = setInterval(() => {
+    smsCountdown--;
+    updateCountdownDisplay();
+    if (smsCountdown <= 0) {
+      clearInterval(smsTimer);
+      smsCode = ''; // 过期清空
+      smsSent = false;
+      document.getElementById('smsTimer').innerHTML = '验证码已过期，请重新发送';
+      document.getElementById('sendSmsBtn').textContent = '📱 重新发送验证码';
+      document.getElementById('sendSmsBtn').disabled = false;
+      document.getElementById('smsCodeDisplay').textContent = '------';
+    }
+  }, 1000);
+}
+
+function updateCountdownDisplay() {
+  const m = Math.floor(smsCountdown / 60);
+  const s = smsCountdown % 60;
+  document.getElementById('countdown').textContent = String(m).padStart(2,'0') + ':'+ String(s).padStart(2,'0');
+}
+
+// 处理发送验证码按钮
+function handleSendSms() {
+  if (!smsPaid) {
+    alert('请先完成付款，付款后管理员将在确认后发送验证码');
+    return;
+  }
+  // 检查管理员是否已生成验证码
+  var codes = adminGetCodes();
+  if (codes[currentOrderId] && codes[currentOrderId].code) {
+    // 管理员已生成，显示验证码
+    smsCode = codes[currentOrderId].code;
+    startSmsCountdown();
+    smsSent = true;
+    document.getElementById('smsCodeDisplay').textContent = smsCode;
+    document.getElementById('smsStatus').textContent = '✅ 验证码已生成 · 订单：' + currentOrderId;
+    document.getElementById('smsStatus').classList.add('sent');
+    document.getElementById('sendSmsBtn').textContent = '📱 验证码已获取（5分钟内有效）';
+    document.getElementById('sendSmsBtn').disabled = true;
+  } else {
+    alert('验证码尚未生成，请等待管理员确认付款后告知您验证码。\n\n订单号：' + currentOrderId);
+  }
+}
+
+// 验证并解锁
+function verifyAndUnlock() {
+  try {
+    const inputCode = document.getElementById('verifyCodeInput').value.trim();
+    
+    if (!inputCode) { alert('请输入验证码'); return; }
+    
+    // 从管理员生成的验证码中验证
+    var codes = adminGetCodes();
+    var expectedCode = codes[currentOrderId] ? codes[currentOrderId].code : null;
+    
+    if (!expectedCode) { alert('验证码尚未生成，请联系管理员确认付款后获取'); return; }
+    if (inputCode !== expectedCode) { alert('验证码错误，请检查后重新输入'); return; }
+    
+    // 标记已使用
+    codes[currentOrderId].used = true;
+    adminSaveCodes(codes);
+    clearInterval(smsTimer);
+    smsCode = '';
+    
+    // 检查基础数据是否存在
+    if (!reportData || !reportData.user) {
+      alert('报告数据丢失，请刷新页面重新操作');
+      return;
+    }
+    
+    // 强制重新生成报告（确保 reportContent 有内容）
+    console.log('正在重新生成报告...');
+    generateReport();
+    console.log('报告生成完成，bazi:', reportData.bazi);
+    
+    // 确认内容已填充
+    var contentEl = document.getElementById('reportContent');
+    if (!contentEl || !contentEl.innerHTML || contentEl.innerHTML.trim() === '') {
+      alert('报告生成失败，请截图联系客服。\n\n可能原因：命盘数据异常，请检查出生日期是否正确。');
+      console.error('reportContent 为空！reportData:', JSON.stringify(reportData, null, 2));
+      return;
+    }
+    
+    // 跳转到报告页
+    if (currentProduct === 4) {
+      showPage('partner-report');
+    } else {
+      showPage('report');
+    }
+  } catch(e) {
+    console.error('verifyAndUnlock 出错:', e);
+    alert('验证环节出错: ' + e.message + '\n请截图联系客服');
+  }
+}
+
+// ==================== PAYMENT QR SWITCH ====================
+function switchQR(type) {
+  document.querySelectorAll('.qr-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.qr-img-wrap').forEach(w => w.classList.remove('active'));
+  if (type === 'wechat') {
+    document.getElementById('tab-wechat').classList.add('active');
+    document.getElementById('qr-wechat-wrap').classList.add('active');
+    document.getElementById('qrAmount').textContent = '¥' + currentPrice;
+  } else {
+    document.getElementById('tab-alipay').classList.add('active');
+    document.getElementById('qr-alipay-wrap').classList.add('active');
+    document.getElementById('qrAmountAli').textContent = '¥' + currentPrice;
+  }
+}
+
+// 标记已付款（用户点击"我已付款"按钮，需手动触发）
+function markPaid() {
+  smsPaid = true;
+  document.getElementById('smsStatus').textContent = '✅ 已确认付款，请点击发送验证码';
+  document.getElementById('sendSmsBtn').disabled = false;
+}
+
+// ==================== LEGAL ====================
+var LEGAL = {
+  terms: '<h3>服务条款</h3>'+
+    '<p>1. 本网站（"紫微阁"）提供基于AI算法的紫微斗数命盘文化分析服务。</p>'+
+    '<p>2. 所有分析结果由人工智能自动生成，仅供文化娱乐和研究参考。</p>'+
+    '<p>3. 用户须年满18周岁。提交即视为确认已成年。</p>'+
+    '<p>4. 本服务不构成任何形式的医疗、法律、金融或人生决策建议。</p>'+
+    '<p>5. 用户支付的费用为文化咨询服务费，非算命或预测费用。</p>'+
+    '<p>6. 本站保留在不事先通知的情况下修改服务内容和价格的权利。</p>'+
+    '<p>7. 使用本服务即表示同意本条款。不同意请勿使用。</p>',
+  privacy: '<h3>隐私说明</h3>'+
+    '<p>1. 您提交的姓名仅用于生成个性化报告，<strong>不会存储于服务器</strong>。</p>'+
+    '<p>2. 出生日期仅用于命盘计算，分析完成后数据即释放。</p>'+
+    '<p>3. 手机号码仅用于发送验证码，不会用于其他用途，不会出售或共享给第三方。</p>'+
+    '<p>4. 本网站不设置Cookie追踪，不收集浏览行为数据。</p>'+
+    '<p>5. 我们不使用任何第三方数据分析工具（如百度统计、Google Analytics）。</p>'+
+    '<p>6. 如有隐私相关问题，请联系客服。</p>',
+  disclaimer: '<h3>免责声明（完整版）</h3>'+
+    '<p><strong>一、服务性质</strong></p>'+
+    '<p>紫微阁提供的AI命盘分析属于<strong>文化娱乐服务</strong>，基于中国传统紫微斗数文化，由人工智能算法自动生成。所有分析结果仅为计算机程序输出，不代表任何形式的专业意见。</p>'+
+    '<p><strong>二、不构成建议</strong></p>'+
+    '<p>本服务产生的任何内容（包括但不限于性格分析、事业建议、感情分析、健康提示、运势解读等）均<strong>不构成</strong>医疗诊断、法律意见、金融投资建议或人生决策依据。请勿将分析结果作为重要决策的唯一参考。</p>'+
+    '<p><strong>三、理性对待</strong></p>'+
+    '<p>命理文化是中华民族传统文化的一部分。我们提倡以科学理性的态度了解和传承这一文化，<strong>坚决反对迷信</strong>。人生道路由个人努力和选择决定，命盘分析仅供参考娱乐。</p>'+
+    '<p><strong>四、责任限制</strong></p>'+
+    '<p>用户基于本服务分析结果作出的任何决策和行为，其后果由用户自行承担。本站及运营方不承担由此产生的任何直接或间接责任。</p>'+
+    '<p><strong>五、AI生成声明</strong></p>'+
+    '<p>本服务所有文字分析均由人工智能算法自动生成，可能存在不准确之处。如有重要事项，请咨询相关领域的专业人士。</p>'
+};
+
+function showLegal(type) {
+  var content = LEGAL[type] || '';
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  overlay.onclick = function(e){ if(e.target===overlay) document.body.removeChild(overlay); };
+  var box = document.createElement('div');
+  box.style.cssText = 'background:#0f0f1a;border:1px solid rgba(212,175,55,0.2);border-radius:12px;padding:24px;max-width:500px;max-height:80vh;overflow-y:auto;color:#e8e0d0;font-size:12px;line-height:1.8;';
+  box.innerHTML = content + '<br><button onclick="this.parentElement.parentElement.remove()" style="width:100%;padding:10px;margin-top:12px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);border-radius:8px;color:var(--gold);cursor:pointer;letter-spacing:2px;">关 闭</button>';
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+}
+
+// ==================== ADMIN PANEL ====================
+var ADMIN_PWD = 'zwg2026'; // 管理密码
+
+// 订单存储（localStorage）
+function adminGetOrders() {
+  try { return JSON.parse(localStorage.getItem('zwg_orders') || '[]'); } catch(e) { return []; }
+}
+function adminSaveOrders(orders) {
+  localStorage.setItem('zwg_orders', JSON.stringify(orders));
+}
+
+// 提交订单时自动记录
+function adminLogOrder(orderId, phone, name, product) {
+  var orders = adminGetOrders();
+  orders.push({ id: orderId, phone: phone, name: name, product: product, time: new Date().toISOString(), status: 'pending', code: '' });
+  adminSaveOrders(orders);
+}
+
+// 验证码生成（确定性hash，跨设备一致）
+function adminComputeCode(orderId) {
+  var seed = orderId + '_' + ADMIN_PWD + '_' + new Date().toISOString().slice(0,10); // 当天有效
+  var hash = 0;
+  for (var i = 0; i < seed.length; i++) {
+    hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+    hash |= 0; // 32-bit
+  }
+  var code = Math.abs(hash % 1000000).toString().padStart(6, '0');
+  return code;
+}
+
+function toggleAdmin() {
+  var panel = document.getElementById('adminPanel');
+  if (panel.classList.contains('show')) {
+    panel.classList.remove('show');
+  } else {
+    panel.classList.add('show');
+    refreshOrderList();
+  }
+}
+
+function adminLogin() {
+  var pwd = document.getElementById('adminPwd').value;
+  if (pwd === ADMIN_PWD) {
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminWorkspace').style.display = 'block';
+    refreshOrderList();
+  } else {
+    alert('密码错误');
+  }
+}
+
+function refreshOrderList() {
+  var orders = adminGetOrders();
+  var listEl = document.getElementById('adminOrderList');
+  if (orders.length === 0) {
+    listEl.innerHTML = '<p style="font-size:11px;color:var(--text-dim);text-align:center;padding:20px 0;">暂无待处理订单</p>';
+  } else {
+    var html = '';
+    for (var i = orders.length-1; i >= 0; i--) { // 最新在前
+      var o = orders[i];
+      var statusClass = o.status === 'done' ? 'ao-done' : 'ao-pending';
+      var statusText = o.status === 'done' ? '已处理' : '待处理';
+      html += '<div class="admin-order">'+
+        '<div><span class="ao-id">'+o.id+'</span><br><span class="ao-phone">'+o.phone+' · '+o.name+' · '+o.product+'</span></div>'+
+        '<div><span class="ao-status '+statusClass+'">'+statusText+'</span>'+
+        (o.status==='pending'?' <button onclick="adminGenCodeFor(\''+o.id+'\',\''+(o.phone||'')+'\')" style="font-size:10px;padding:2px 6px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:var(--gold);cursor:pointer;">生成</button>':'')+
+        '</div></div>';
+    }
+    listEl.innerHTML = html;
+  }
+}
+
+function adminGenCodeFor(orderId, phone) {
+  document.getElementById('adminOrderId').value = orderId;
+  document.getElementById('adminPhone').value = phone || '';
+  adminGenCode();
+}
+
+function adminGenCode() {
+  var orderId = document.getElementById('adminOrderId').value.trim();
+  if (!orderId) { alert('请输入订单号'); return; }
+  
+  var code = adminComputeCode(orderId);
+  var phone = document.getElementById('adminPhone').value.trim();
+  
+  // 保存验证码
+  var codes = adminGetCodes();
+  codes[orderId] = { code: code, time: new Date().toISOString(), phone: phone, used: false };
+  adminSaveCodes(codes);
+  
+  // 更新订单状态
+  var orders = adminGetOrders();
+  for (var i = 0; i < orders.length; i++) {
+    if (orders[i].id === orderId) { orders[i].status = 'done'; orders[i].code = code; break; }
+  }
+  adminSaveOrders(orders);
+  
+  // 显示验证码
+  var display = document.getElementById('adminCodeDisplay');
+  display.textContent = code;
+  display.style.display = 'block';
+  
+  var info = document.getElementById('adminCodeInfo');
+  info.textContent = '✅ 验证码已生成 · 请手动发送给客户' + (phone ? '（手机：'+phone+'）' : '');
+  info.style.display = 'block';
+  
+  // 刷新日志
+  refreshCodeLog();
+  refreshOrderList();
+}
+
+// 验证码存储
+function adminGetCodes() {
+  try { return JSON.parse(localStorage.getItem('zwg_codes') || '{}'); } catch(e) { return {}; }
+}
+function adminSaveCodes(codes) {
+  localStorage.setItem('zwg_codes', JSON.stringify(codes));
+}
+
+function adminClearLog() {
+  if (confirm('确定清空所有验证码记录？')) {
+    localStorage.removeItem('zwg_codes');
+    localStorage.removeItem('zwg_orders');
+    refreshCodeLog();
+    refreshOrderList();
+  }
+}
+
+function refreshCodeLog() {
+  var codes = adminGetCodes();
+  var keys = Object.keys(codes);
+  var logEl = document.getElementById('adminCodeLog');
+  if (keys.length === 0) {
+    logEl.innerHTML = '<p style="text-align:center;padding:10px 0;">暂无记录</p>';
+  } else {
+    var html = '';
+    for (var i = keys.length-1; i >= 0; i--) {
+      var c = codes[keys[i]];
+      html += '<div class="admin-order">'+
+        '<span class="ao-id">'+keys[i]+'</span>'+
+        '<span style="color:var(--gold-light);font-family:monospace;letter-spacing:3px;">'+c.code+'</span>'+
+        '<span style="font-size:10px;color:var(--text-dim)">'+new Date(c.time).toLocaleTimeString()+'</span>'+
+        '</div>';
+    }
+    logEl.innerHTML = html;
+  }
+}
+
+// ==================== INIT (修改提交流程以记录订单) ====================
+initForm();
+
+// 添加我已付款按钮
+(function() {
+  var paySection = document.querySelector('#page-payment .qr-section');
+  if (paySection) {
+    var paidBtn = document.createElement('button');
+    paidBtn.className = 'verify-btn';
+    paidBtn.style.cssText = 'width:100%;margin-top:12px;padding:12px;background:rgba(39,174,96,0.15);border:1px solid rgba(39,174,96,0.4);border-radius:10px;color:#27ae60;font-size:13px;cursor:pointer;letter-spacing:2px;';
+    paidBtn.textContent = '✓ 我已付款';
+    paidBtn.onclick = markPaid;
+    paySection.parentNode.insertBefore(paidBtn, paySection.nextSibling);
+  }
+})();
+
+// ===== 按钮保护：页面加载后验证所有按钮可点击 =====
+(function checkButtons() {
+  var critical = [
+    { id: 'verifyBtn', name: '验证解锁' },
+    { id: 'sendSmsBtn', name: '发送验证码' }
+  ];
+  var allOk = true;
+  for (var i = 0; i < critical.length; i++) {
+    var btn = document.getElementById(critical[i].id);
+    if (!btn) {
+      allOk = false;
+      console.warn('⚠ 按钮缺失: ' + critical[i].name + ' (#' + critical[i].id + ')');
+    } else if (typeof btn.onclick === 'function' || btn.getAttribute('onclick')) {
+      console.log('✅ 按钮就绪: ' + critical[i].name);
+    } else {
+      allOk = false;
+      console.warn('⚠ 按钮无事件: ' + critical[i].name);
+    }
+  }
+  if (!allOk) {
+    var err = document.getElementById('js-error-reporter');
+    if (err) err.innerHTML = '<strong style="color:#ffe000">⚠ 按钮异常</strong><br>部分按钮可能失效，请刷新页面';
+  }
+  // 确保 iztro 已加载
+  if (typeof iztro === 'undefined' || typeof iztro.astro === 'undefined') {
+    console.warn('⚠ iztro 未加载');
+  } else {
+    console.log('✅ iztro 引擎已加载');
+  }
+})();
+</script>
+<!-- 管理后台入口（右下角小圆点） -->
+<div class="admin-toggle" id="adminToggle" onclick="toggleAdmin()" title="管理"></div>
+
+<!-- 管理后台面板 -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-inner">
+    <h3>🔐 紫微阁 · 管理后台</h3>
+    
+    <!-- 登录 -->
+    <div class="admin-card" id="adminLogin">
+      <div class="admin-label">管理员密码</div>
+      <input class="admin-input" id="adminPwd" type="password" placeholder="请输入管理密码" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="admin-btn gold" onclick="adminLogin()">登录管理后台</button>
+    </div>
+    
+    <!-- 操作面板（登录后显示） -->
+    <div id="adminWorkspace" style="display:none">
+      <div class="admin-card">
+        <div class="admin-label">待处理订单</div>
+        <div id="adminOrderList" style="max-height: 200px; overflow-y: auto;">
+          <p style="font-size:11px;color:var(--text-dim);text-align:center;padding:20px 0;">暂无待处理订单</p>
+        </div>
+      </div>
+      
+      <div class="admin-card">
+        <div class="admin-label">手动输入订单号</div>
+        <input class="admin-input" id="adminOrderId" type="text" placeholder="订单号（如 ZW1717...）" onkeydown="if(event.key==='Enter')adminGenCode()">
+        <input class="admin-input" id="adminPhone" type="text" placeholder="客户手机号（可选）" style="margin-top:6px;">
+        <button class="admin-btn gold" onclick="adminGenCode()">📱 生成验证码并发送</button>
+        <div class="admin-code" id="adminCodeDisplay" style="display:none;"></div>
+        <p id="adminCodeInfo" style="font-size:11px;color:var(--text-dim);text-align:center;margin-top:6px;display:none;"></p>
+      </div>
+      
+      <div class="admin-card">
+        <div class="admin-label">已生成验证码记录</div>
+        <div id="adminCodeLog" style="font-size:11px;color:var(--text-dim);max-height:150px;overflow-y:auto;">
+          <p style="text-align:center;padding:10px 0;">暂无记录</p>
+        </div>
+        <button class="admin-btn danger" onclick="adminClearLog()" style="margin-top:8px;">清空记录</button>
+      </div>
+      
+      <button class="admin-btn" onclick="toggleAdmin()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,55,0.2);color:var(--text-dim);">关闭管理后台</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
